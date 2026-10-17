@@ -35,6 +35,40 @@ services are pre-seeded so you can test end-to-end immediately.
    requirement fields, so you have real data to click through.
 4. To enable the diploma-equivalence workflow and its complete localized
    country list, run migrations `0002` through `0006` in filename order.
+5. **Required:** run `0007` through `0013` in order. (If you ever re-run
+   one of them, re-run all the following ones too: later migrations
+   update the `submit_order()` checkout function.)
+   - `0008_security_hardening.sql` locks down roles, deliverable downloads
+     and order creation.
+   - `0009_solidify.sql` hides private settings, adds the customer message
+     on requests and de-duplicates notification emails.
+   - `0010_pricing_engine.sql` adds the pricing model (service fee +
+     official fees + units + express, "on quote" services), delivery modes
+     and the final `submit_order()` used by the cart.
+   - `0011_catalog_v2.sql` loads the full catalogue (6 categories,
+     52 services with their form fields). It never overwrites rows that
+     already exist, so prices edited in **Admin → Services & tarifs** are
+     kept if you run it again. The old demo services are hidden, not
+     deleted, so past orders still display.
+   - `0012_agency_features.sql` adds linked procedures (translation,
+     MINREX… offered in one click on a service), "What's included"
+     checklists, the "Documents administratifs" category, the police
+     certificate, property certificate and MINREX translation, and the
+     applicant profile on the special criminal record.
+   - `0013_equivalence_details.sql` restores the diploma details on every
+     evaluation service (country, searchable university/faculty list,
+     institution status, credential type, academic system) and their
+     price surcharges, editable per choice in the catalogue manager.
+   - **Skip `supabase/seed.sql`** on a real project: it is superseded by
+     `0011`.
+6. **Supabase → Authentication → URL Configuration:** set the Site URL to
+   your deployed address and add `<site>/connexion` and
+   `<site>/reinitialiser-mot-de-passe` (plus the `http://localhost:5173`
+   equivalents) to the redirect URLs, so email confirmation and password
+   reset links land on the right page.
+
+**Deploy order when upgrading:** run the migrations → deploy the
+`submit-order` Edge Function → deploy the frontend.
 
 ## 3. Create your admin account
 
@@ -95,7 +129,10 @@ Open the URL it prints (usually http://localhost:5173).
 - **Co-admins**: any existing admin can go to **Admin → Co-admins** and
   add another person's email. A database trigger then automatically
   sets that person's `role` to `admin` — immediately if they already
-  have an account, or the moment they sign up if they don't yet.
+  have a confirmed account, or the moment they confirm their email if
+  they don't yet. Keep **email confirmation enabled** in Supabase Auth:
+  with it off, Supabase auto-confirms every signup, so anyone could
+  register an invited address they don't own and become admin.
   Co-admins have full admin access, same as the original admin.
 
 ## WhatsApp payment hand-off
@@ -114,6 +151,9 @@ Open the URL it prints (usually http://localhost:5173).
   function secrets `RESEND_API_KEY` and `EMAIL_FROM` (a verified sender
   address in Resend). The Supabase project provides `SUPABASE_URL`,
   `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions.
+- Optional secret `ALLOWED_ORIGINS` (comma-separated, e.g.
+  `https://oasis-doc.pages.dev,http://localhost:5173`) restricts which
+  sites may call the function. Each new order emails the admin only once.
 - New orders email the admin; when an admin uploads a deliverable, the
   customer receives a private download link that expires after seven days.
 - WhatsApp remains a click-to-open hand-off. Automatic WhatsApp delivery

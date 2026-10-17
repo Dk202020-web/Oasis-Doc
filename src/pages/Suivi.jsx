@@ -28,9 +28,11 @@ export default function Suivi() {
     const { data, error: rpcError } = await supabase.rpc('lookup_order_tracking', {
       p_order_ref: normalized
     })
+    setSearched(false)
 
     if (rpcError) {
-      setError(rpcError.message)
+      console.error(rpcError)
+      setError(text(lang, 'Recherche impossible pour le moment. Réessayez dans un instant.', 'Search is unavailable right now. Please try again shortly.'))
       return
     }
 
@@ -59,7 +61,9 @@ export default function Suivi() {
             value={ref}
             onChange={(e) => setRef(e.target.value)}
           />
-          <button className="btn-primary sm:w-auto">{text(lang, 'Rechercher', 'Search')}</button>
+          <button disabled={searched} className="btn-primary sm:w-auto">
+            {searched ? text(lang, 'Recherche…', 'Searching…') : text(lang, 'Rechercher', 'Search')}
+          </button>
         </form>
         <p className="mt-3 text-xs text-slate-500">
           {text(lang, 'Exemple : OD-123456-AB12CD', 'Example: OD-123456-AB12CD')}

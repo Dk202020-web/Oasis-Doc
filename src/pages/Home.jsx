@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useLang, text } from '../context/LangContext'
+import EquivalenceSpotlight from '../components/EquivalenceSpotlight'
 
 function Arrow() {
   return <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h12M11 4.5 16.5 10 11 15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -34,8 +35,9 @@ export default function Home() {
           </h1>
           <p className="mt-6 max-w-md text-lg leading-8 text-slate-600">{text(lang, 'Obtenez, légalisez et traduisez vos documents en toute simplicité. Un service fiable, accessible et pensé pour vous.', 'Request, legalize and translate your documents with ease. A reliable, accessible service designed for you.')}</p>
           <div className="mt-8 grid max-w-lg gap-3 sm:grid-cols-2">
-            <Link to="/services/obtention" className="home-action home-action--primary"><span className="home-action__icon"><Icon name="document" /></span><span>{text(lang, 'Obtenir un document officiel', 'Request an official document')}</span><Arrow /></Link>
+            <Link to="/services" className="home-action home-action--primary"><span className="home-action__icon"><Icon name="document" /></span><span>{text(lang, 'Obtenir un document officiel', 'Request an official document')}</span><Arrow /></Link>
             <Link to="/services/legalisation" className="home-action"><span className="home-action__icon"><Icon name="shield" /></span><span>{text(lang, 'Légaliser mes documents', 'Legalize my documents')}</span><Arrow /></Link>
+            <Link to="/equivalence-diplome" className="home-action sm:col-span-2"><span className="home-action__icon">🎓</span><span>{text(lang, 'Faire reconnaître mon diplôme à l’étranger', 'Get my diploma recognised abroad')}<span className="block text-xs font-semibold text-oasis-green">{text(lang, 'Canada · France · Europe · États-Unis', 'Canada · France · Europe · USA')}</span></span><Arrow /></Link>
           </div>
         </div>
 
@@ -57,6 +59,8 @@ export default function Home() {
 
     <section className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="home-benefits">{benefits.map(([icon, frTitle, enTitle, frText, enText]) => <div className="home-benefit" key={frTitle}><span className="home-benefit__icon"><Icon name={icon} /></span><div><h2>{text(lang, frTitle, enTitle)}</h2><p>{text(lang, frText, enText)}</p></div></div>)}</div></section>
 
-    <section className="mx-auto mt-5 max-w-7xl px-4 pb-12 sm:px-6 lg:px-8"><div className="home-assurance"><div className="flex items-center gap-3"><span className="home-assurance__flag" /><div><strong>{text(lang, 'Un service pensé pour vos démarches au Cameroun', 'A service built for your procedures in Cameroon')}</strong><p>{text(lang, 'Paiement et accompagnement adaptés à votre réalité.', 'Payment and support adapted to your needs.')}</p></div></div><div className="home-assurance__right"><span>{text(lang, 'Paiement sécurisé avec', 'Secure payment with')}</span><b>Mobile Money</b><b>Orange Money</b></div></div></section>
+    <section className="mx-auto mt-10 max-w-7xl px-4 sm:px-6 lg:px-8"><EquivalenceSpotlight /></section>
+
+    <section className="mx-auto mt-8 max-w-7xl px-4 pb-12 sm:px-6 lg:px-8"><div className="home-assurance"><div className="flex items-center gap-3"><span className="home-assurance__flag" /><div><strong>{text(lang, 'Un service pensé pour vos démarches au Cameroun', 'A service built for your procedures in Cameroon')}</strong><p>{text(lang, 'Paiement et accompagnement adaptés à votre réalité.', 'Payment and support adapted to your needs.')}</p></div></div><div className="home-assurance__right"><span>{text(lang, 'Paiement sécurisé avec', 'Secure payment with')}</span><b>Mobile Money</b><b>Orange Money</b></div></div></section>
   </div>
 }

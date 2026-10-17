@@ -27,7 +27,7 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-10">
         <div className="grid gap-8 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-4">
-            <BrandLogo />
+            <BrandLogo variant="footer" />
             <p className="max-w-sm text-base leading-7 text-white/90">
               {text(lang, 'Vos démarches documentaires, simplifiées avec soin.', 'Your document procedures, made simple with care.')}
             </p>
@@ -37,6 +37,8 @@ export default function Footer() {
             <div className="mb-3 text-base font-extrabold uppercase tracking-wider text-white">{text(lang, 'Découvrir', 'Explore')}</div>
             <ul className="space-y-2 text-sm text-white">
               <li><Link className="!text-white transition hover:!text-white hover:underline" to="/services">{text(lang, 'Services', 'Services')}</Link></li>
+              <li><Link className="!text-white transition hover:!text-white hover:underline" to="/equivalence-diplome">{text(lang, 'Équivalence de diplômes', 'Diploma equivalence')}</Link></li>
+              <li><Link className="!text-white transition hover:!text-white hover:underline" to="/services/legalisation">{text(lang, 'Légalisation', 'Legalisation')}</Link></li>
               <li><Link className="!text-white transition hover:!text-white hover:underline" to="/comment-ca-marche">{text(lang, 'Comment ça marche', 'How it works')}</Link></li>
               <li><Link className="!text-white transition hover:!text-white hover:underline" to="/suivi">{text(lang, 'Suivi de commande', 'Track order')}</Link></li>
             </ul>

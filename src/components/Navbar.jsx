@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { useLang, text } from '../context/LangContext'
@@ -40,10 +40,37 @@ export default function Navbar() {
   const en = lang === 'en'
   const displayName = profile?.full_name || user?.user_metadata?.full_name || user?.email || ''
   const initial = (displayName.trim()[0] || user?.email?.[0] || '?').toUpperCase()
+  const { pathname } = useLocation()
+  const profileRef = useRef(null)
 
   function closeMobileMenu() {
     setMobileOpen(false)
   }
+
+  // Menus close on navigation, on Escape and on a click outside them.
+  useEffect(() => {
+    setMobileOpen(false)
+    setProfileOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!profileOpen && !mobileOpen) return undefined
+    function onKey(e) {
+      if (e.key === 'Escape') {
+        setProfileOpen(false)
+        setMobileOpen(false)
+      }
+    }
+    function onPointer(e) {
+      if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onPointer)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onPointer)
+    }
+  }, [profileOpen, mobileOpen])
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
@@ -57,6 +84,12 @@ export default function Navbar() {
             </NavLink>
             <NavLink to="/services" className={navLink}>
               {text(lang, 'Services', 'Services')}
+            </NavLink>
+            <NavLink to="/equivalence-diplome" className={navLink}>
+              <span className="inline-flex items-center gap-1.5">
+                {text(lang, 'Équivalences', 'Equivalences')}
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+              </span>
             </NavLink>
             <NavLink to="/comment-ca-marche" className={navLink}>
               {text(lang, 'Comment ça marche', 'How it works')}
@@ -110,7 +143,7 @@ export default function Navbar() {
             </button>
 
             {user ? (
-              <div className="relative">
+              <div className="relative" ref={profileRef}>
                 <button
                   type="button"
                   onClick={() => setProfileOpen((open) => !open)}
@@ -133,8 +166,8 @@ export default function Navbar() {
                       <Link onClick={() => setProfileOpen(false)} to="/mes-commandes" className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-oasis-blue">
                         {text(lang, 'Mes commandes', 'My orders')}
                       </Link>
-                      <Link onClick={() => setProfileOpen(false)} to="/mes-equivalences" className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-oasis-blue">
-                        {text(lang, 'Mes devis diplôme', 'My diploma quotes')}
+                      <Link onClick={() => setProfileOpen(false)} to="/mon-compte" className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-oasis-blue">
+                        {text(lang, 'Mon compte', 'My account')}
                       </Link>
                       {isAdmin && <Link onClick={() => setProfileOpen(false)} to="/admin" className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-oasis-blue">Admin</Link>}
                       <button onClick={() => { setProfileOpen(false); signOut() }} className="rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-oasis-blue">
@@ -163,6 +196,9 @@ export default function Navbar() {
               </NavLink>
               <NavLink onClick={closeMobileMenu} to="/services" className={navLink}>
                 {text(lang, 'Services', 'Services')}
+              </NavLink>
+              <NavLink onClick={closeMobileMenu} to="/equivalence-diplome" className={navLink}>
+                🎓 {text(lang, 'Équivalence de diplômes', 'Diploma equivalence')}
               </NavLink>
               <NavLink
                 onClick={closeMobileMenu}
@@ -196,10 +232,10 @@ export default function Navbar() {
                   </Link>
                   <Link
                     onClick={closeMobileMenu}
-                    to="/mes-equivalences"
+                    to="/mon-compte"
                     className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-oasis-blue"
                   >
-                    {text(lang, 'Mes devis diplôme', 'My diploma quotes')}
+                    {text(lang, 'Mon compte', 'My account')}
                   </Link>
                   {isAdmin && (
                     <Link onClick={closeMobileMenu} to="/admin" className="btn-outline mt-2 w-full">

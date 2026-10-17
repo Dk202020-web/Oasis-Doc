@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../supabaseClient'
+import DeliveryOptionsEditor from './DeliveryOptionsEditor'
 import { DEFAULT_CONTACTS, DEFAULT_WHATSAPP_NUMBER, normalizeContacts } from '../../lib/whatsapp'
 
 export default function Settings() {
@@ -7,6 +8,7 @@ export default function Settings() {
   const [adminEmail, setAdminEmail] = useState('')
   const [saved, setSaved] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     async function loadContacts() {
@@ -89,18 +91,23 @@ export default function Settings() {
     const primaryNumber = contacts[0]?.number || DEFAULT_WHATSAPP_NUMBER
 
     setErrorMessage('')
+    setSaving(true)
 
-    await supabase
+    const { error } = await supabase
       .from('settings')
-      .upsert({ key: 'whatsapp_contacts', value: JSON.stringify(contacts) })
+      .upsert([
+        { key: 'whatsapp_contacts', value: JSON.stringify(contacts) },
+        { key: 'whatsapp_number', value: primaryNumber },
+        { key: 'admin_email', value: adminEmail.trim() }
+      ])
+    setSaving(false)
 
-    await supabase
-      .from('settings')
-      .upsert({ key: 'whatsapp_number', value: primaryNumber })
-
-    await supabase
-      .from('settings')
-      .upsert({ key: 'admin_email', value: adminEmail.trim() })
+    if (error) {
+      console.error(error)
+      setErrorMessage("Impossible d'enregistrer les réglages. Réessayez.")
+      setSaved(false)
+      return
+    }
 
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
@@ -108,7 +115,8 @@ export default function Settings() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">Réglages</h1>
+      <h1 className="mb-6 text-2xl font-bold">Livraison & contacts</h1>
+      <h2 className="mb-3 text-lg font-bold">Notifications & WhatsApp</h2>
       <form onSubmit={handleSave} className="card max-w-xl space-y-4">
         <div>
           <label className="label">Email de notification administrateur</label>
@@ -131,8 +139,11 @@ export default function Settings() {
         </div>
         {errorMessage && <p className="text-sm text-red-600">{errorMessage}</p>}
         {saved && <p className="text-sm text-oasis-green">Enregistré ✓</p>}
-        <button className="btn-primary">Enregistrer</button>
+        <button disabled={saving} className="btn-primary">{saving ? 'Enregistrement…' : 'Enregistrer'}</button>
       </form>
+      <div className="mt-10">
+        <DeliveryOptionsEditor />
+      </div>
     </div>
   )
 }

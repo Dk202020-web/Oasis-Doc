@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 
 const AuthContext = createContext(null)
@@ -6,15 +6,18 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null) // row from public.users
+  // Only true until the first session + profile are known. Token refreshes
+  // never flip it back, so protected pages are not unmounted mid-edit.
   const [loading, setLoading] = useState(true)
-  const authSeq = useRef(0)
+  const [passwordRecovery, setPasswordRecovery] = useState(false)
   const profileSeq = useRef(0)
+  const currentUserId = useRef(undefined)
 
-  async function loadProfile(userId) {
+  const loadProfile = useCallback(async (userId) => {
     const seq = ++profileSeq.current
 
     if (!userId) {
-      if (seq === profileSeq.current) setProfile(null)
+      setProfile(null)
       return null
     }
 
@@ -34,69 +37,60 @@ export function AuthProvider({ children }) {
 
     setProfile(data || null)
     return data || null
-  }
-
-  async function syncSession(nextSession) {
-    const seq = ++authSeq.current
-    setLoading(true)
-    setSession(nextSession)
-    setProfile(null)
-
-    try {
-      if (nextSession?.user?.id) {
-        const { data, error } = await supabase
-          .from('users')
-          .select('*')
-          .eq('id', nextSession.user.id)
-          .maybeSingle()
-
-        if (seq !== authSeq.current) return
-
-        if (error) {
-          console.error('Failed to load profile:', error)
-          setProfile(null)
-          return
-        }
-
-        setProfile(data || null)
-      }
-    } finally {
-      if (seq === authSeq.current) setLoading(false)
-    }
-  }
+  }, [])
 
   useEffect(() => {
     let active = true
+    // Reset on (re)subscribe — StrictMode mounts effects twice in dev and
+    // the first subscription's profile load is cancelled by its cleanup.
+    currentUserId.current = undefined
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    // onAuthStateChange fires INITIAL_SESSION on subscribe, so no separate
+    // getSession() call is needed. Supabase calls are deferred out of the
+    // callback: awaiting them inside it can deadlock the auth client.
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return
-      syncSession(session)
-    })
+      setSession(nextSession)
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true)
+      if (event === 'SIGNED_OUT') setPasswordRecovery(false)
 
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        syncSession(session)
+      const nextUserId = nextSession?.user?.id || null
+      const userChanged = nextUserId !== currentUserId.current
+      currentUserId.current = nextUserId
+
+      if (!userChanged && event !== 'USER_UPDATED') {
+        setLoading(false)
+        return
       }
-    )
+
+      // A different user (sign-in / sign-out): hold guards until their
+      // profile — and therefore their role — is known.
+      if (userChanged) setLoading(true)
+      setTimeout(async () => {
+        if (!active) return
+        await loadProfile(nextUserId)
+        if (active) setLoading(false)
+      }, 0)
+    })
 
     return () => {
       active = false
       listener.subscription.unsubscribe()
     }
-  }, [])
+  }, [loadProfile])
 
   async function signUp({ email, password, fullName, phone }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName } }
+      options: {
+        data: { full_name: fullName, phone: phone || '' },
+        emailRedirectTo: `${window.location.origin}/connexion`
+      }
     })
     if (error) throw error
     // The row in public.users is created by a DB trigger (see migration)
-    // that copies id/email/full_name from auth.users on insert.
-    if (data.user && phone) {
-      await supabase.from('users').update({ phone }).eq('id', data.user.id)
-    }
+    // that copies id/email/full_name/phone from auth.users on insert.
     return data
   }
 
@@ -113,6 +107,19 @@ export function AuthProvider({ children }) {
     await supabase.auth.signOut()
   }
 
+  async function requestPasswordReset(email) {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reinitialiser-mot-de-passe`
+    })
+    if (error) throw error
+  }
+
+  async function updatePassword(password) {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw error
+    setPasswordRecovery(false)
+  }
+
   const isAdmin = profile?.role === 'admin'
 
   return (
@@ -123,9 +130,12 @@ export function AuthProvider({ children }) {
         profile,
         isAdmin,
         loading,
+        passwordRecovery,
         signUp,
         signIn,
         signOut,
+        requestPasswordReset,
+        updatePassword,
         refreshProfile: () => loadProfile(session?.user?.id)
       }}
     >

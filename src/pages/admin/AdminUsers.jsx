@@ -29,15 +29,20 @@ export default function AdminUsers() {
     if (!clean) return
     const { error } = await supabase.from('admin_invites').insert({ email: clean })
     if (error) {
-      setError(error.message)
+      setError(error.code === '23505' ? 'Cet email est déjà invité.' : "Impossible d'ajouter l'invitation.")
       return
     }
     setEmail('')
     load()
   }
 
-  async function removeInvite(id) {
-    await supabase.from('admin_invites').delete().eq('id', id)
+  async function removeInvite(invite) {
+    if (!confirm(`Retirer l'invitation de ${invite.email} ?`)) return
+    const { error } = await supabase.from('admin_invites').delete().eq('id', invite.id)
+    if (error) {
+      setError("Impossible de retirer l'invitation.")
+      return
+    }
     load()
   }
 
@@ -46,8 +51,10 @@ export default function AdminUsers() {
       <h1 className="mb-2 text-2xl font-bold">Co-admins</h1>
       <p className="mb-6 text-sm text-slate-600">
         Ajoutez l'email d'une personne pour qu'elle devienne administrateur
-        automatiquement dès son inscription (ou immédiatement si elle a déjà
-        un compte). Les co-admins ont les mêmes droits que vous.
+        automatiquement dès qu'elle confirme son adresse email (ou
+        immédiatement si son compte est déjà confirmé). Les co-admins ont les
+        mêmes droits que vous. Retirer une invitation ne retire pas les droits
+        d'un administrateur existant.
       </p>
 
       <form onSubmit={handleInvite} className="card mb-6 flex max-w-md gap-2">
@@ -80,7 +87,7 @@ export default function AdminUsers() {
             .map((i) => (
               <li key={i.id} className="flex items-center justify-between">
                 {i.email}
-                <button onClick={() => removeInvite(i.id)} className="text-red-500">
+                <button onClick={() => removeInvite(i)} className="text-red-500">
                   Retirer
                 </button>
               </li>
