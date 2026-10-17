@@ -28,11 +28,11 @@ export default function EquivalenceSpotlight({ compact = false }) {
           <span>
             <span className="block text-xs font-bold uppercase tracking-[.16em] text-white/70">{text(lang, 'Nouveau', 'New')}</span>
             <span className="block text-lg font-extrabold">{text(lang, 'Équivalence de diplômes', 'Diploma equivalence')}</span>
-            <span className="block text-sm text-white/85">{text(lang, 'Canada, Québec, France, Europe, États-Unis : faites reconnaître vos diplômes camerounais.', 'Canada, Québec, France, Europe, USA: get your Cameroonian diplomas recognised.')}</span>
+            <span className="block text-sm text-white/85">{text(lang, 'Canada · France · Europe · États-Unis', 'Canada · France · Europe · USA')}</span>
           </span>
         </span>
         <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-oasis-green-dark transition group-hover:bg-oasis-green-light">
-          {text(lang, 'Trouver mon évaluation →', 'Find my evaluation →')}
+          {text(lang, 'Commencer →', 'Start →')}
         </span>
       </Link>
     )
@@ -48,19 +48,15 @@ export default function EquivalenceSpotlight({ compact = false }) {
           <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">
             {text(lang, 'Faites reconnaître vos diplômes partout dans le monde', 'Get your diplomas recognised anywhere in the world')}
           </h2>
-          <p className="mt-4 max-w-xl leading-7 text-white/85">
-            {text(
-              lang,
-              'WES et EDE pour le Canada, évaluation comparative du Québec, ENIC-NARIC France, ZAB, UK ENIC… Nous préparons votre dossier de A à Z : relevés officiels, légalisations, traductions et suivi.',
-              'WES and ECA for Canada, Québec comparative evaluation, ENIC-NARIC France, ZAB, UK ENIC… We prepare your file from A to Z: official transcripts, legalisations, translations and follow-up.'
-            )}
+          <p className="mt-3 max-w-xl text-white/85">
+            {text(lang, 'WES, ENIC-NARIC, ZAB… Nous montons tout le dossier.', 'WES, ENIC-NARIC, ZAB… We build the whole file.')}
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link to="/equivalence-diplome" className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-bold text-oasis-green-dark no-underline transition hover:bg-oasis-green-light">
-              {text(lang, 'Quelle évaluation pour mon projet ?', 'Which evaluation for my plan?')}
+              {text(lang, 'Choisir ma destination', 'Choose my destination')}
             </Link>
             <Link to="/service/equivalence-consultation" className="inline-flex items-center justify-center rounded-xl border border-white/40 px-5 py-3 text-sm font-bold text-white no-underline transition hover:bg-white/10">
-              {text(lang, 'Réserver une consultation', 'Book a guidance session')}
+              {text(lang, 'Être conseillé', 'Get advice')}
             </Link>
           </div>
         </div>

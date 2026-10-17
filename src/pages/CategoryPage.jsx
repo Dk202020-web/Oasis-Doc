@@ -6,6 +6,7 @@ import { getCategoryImageUrl } from '../lib/categoryImage'
 import ServiceCard from '../components/ServiceCard'
 import PageLoader from '../components/PageLoader'
 import NotFound from './NotFound'
+import { firstSentence } from '../lib/text'
 
 function normalize(value) {
   return String(value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -88,10 +89,10 @@ export default function CategoryPage() {
         <div className="flex items-center gap-5">
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-bold sm:text-3xl">{pick(category, 'name', lang)}</h1>
-            {pick(category, 'description', lang) && <p className="mt-2 max-w-2xl text-sm leading-6 text-white/85">{pick(category, 'description', lang)}</p>}
+            {pick(category, 'description', lang) && <p className="mt-1.5 max-w-2xl text-sm text-white/85">{firstSentence(pick(category, 'description', lang), 110)}</p>}
             {isEquivalence && (
               <Link to="/equivalence-diplome" className="mt-4 inline-flex rounded-lg bg-white px-4 py-2.5 text-sm font-bold text-oasis-green-dark no-underline transition hover:bg-oasis-green-light">
-                {text(lang, 'Guide : quelle évaluation pour mon projet ?', 'Guide: which evaluation for my plan?')}
+                {text(lang, 'Quelle évaluation choisir ?', 'Which evaluation?')}
               </Link>
             )}
           </div>
@@ -125,7 +126,6 @@ export default function CategoryPage() {
         {visibleSections.map((section) => (
           <section key={section.id} id={`section-${section.slug || section.id}`} className="scroll-mt-28">
             <h2 className="text-lg font-bold text-slate-900">{pick(section, 'name', lang)}</h2>
-            {pick(section, 'description', lang) && <p className="mt-1 max-w-3xl text-sm text-slate-600">{pick(section, 'description', lang)}</p>}
             <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {section.services.map((service) => <ServiceCard key={service.id} service={service} />)}
             </div>

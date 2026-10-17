@@ -274,14 +274,14 @@ export default function Cart() {
               </div>
               {(pricing.hasQuoteItems || delivery?.is_quote) && (
                 <p className="text-xs text-amber-800">
-                  {text(lang, 'Certains éléments sont sur devis : leur prix vous sera communiqué avant tout paiement.', 'Some items are on quote: their price will be sent to you before any payment.')}
+                  {text(lang, '+ éléments sur devis (prix envoyé avant paiement)', '+ items on quote (price sent before payment)')}
                 </p>
               )}
             </div>
 
             {needsOriginal && (
-              <p className="rounded-xl bg-sky-50 p-3 text-xs leading-5 text-sky-900">
-                {text(lang, 'Certains services nécessitent vos documents originaux : nous vous contacterons pour leur dépôt ou leur enlèvement.', 'Some services need your original documents: we will contact you to arrange drop-off or pick-up.')}
+              <p className="rounded-xl bg-sky-50 px-3 py-2 text-xs text-sky-900">
+                {text(lang, 'Originaux requis : nous vous contacterons.', 'Originals needed: we will contact you.')}
               </p>
             )}
 
@@ -301,8 +301,8 @@ export default function Cart() {
             </button>
             <p className="text-center text-xs text-slate-500">
               {user
-                ? text(lang, 'Le panier est conservé tant que cette page reste ouverte. Paiement par Mobile Money après l’envoi.', 'The cart is kept while this tab stays open. Mobile Money payment after sending.')
-                : text(lang, 'Vous devrez vous connecter pour envoyer la commande.', 'You will need to sign in to send the order.')}
+                ? text(lang, 'Paiement Mobile Money après l’envoi.', 'Mobile Money payment after sending.')
+                : text(lang, 'Connexion requise pour envoyer.', 'Sign-in required to send.')}
             </p>
           </aside>
         </div>

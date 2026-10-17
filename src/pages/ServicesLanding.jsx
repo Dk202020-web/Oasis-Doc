@@ -66,9 +66,6 @@ export default function ServicesLanding() {
           <h1 className="mt-3 text-3xl font-extrabold tracking-[-.04em] text-slate-900 sm:text-4xl">
             {text(lang, 'Toutes vos démarches, au même endroit.', 'All your procedures, in one place.')}
           </h1>
-          <p className="mt-4 leading-7 text-slate-600">
-            {text(lang, 'État civil, justice, légalisation, voyage, traduction et équivalences : choisissez votre démarche, joignez vos pièces, nous nous occupons du reste.', 'Civil status, justice, legalisation, travel, translation and equivalences: choose your procedure, attach your documents, we handle the rest.')}
-          </p>
           <input
             type="search"
             className="input mx-auto mt-6 max-w-lg !py-3"
@@ -117,8 +114,7 @@ export default function ServicesLanding() {
                     </div>
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    {pick(category, 'description', lang) && <p className="text-sm leading-6 text-slate-600">{pick(category, 'description', lang)}</p>}
-                    <ul className="mt-4 space-y-2.5">
+                    <ul className="space-y-2.5">
                       {highlights.map((service) => (
                         <li key={service.id}>
                           <Link className="group flex items-start justify-between gap-3 text-sm no-underline" to={serviceUrl(service)}>
@@ -143,21 +139,15 @@ export default function ServicesLanding() {
               ))}
             </div>
 
-            <section className="mt-12 grid gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-oasis-sage bg-white p-6">
-                <h2 className="text-lg font-extrabold text-slate-900">{text(lang, 'Document non listé ?', 'Document not listed?')}</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  {text(lang, 'Chaque catégorie propose une demande « sur devis » : décrivez votre besoin, nous revenons vers vous sous 24 h ouvrées.', 'Each category offers an “on quote” request: describe your need and we reply within 1 business day.')}
-                </p>
-                <Link to="/contact" className="btn-outline mt-4 inline-flex">{text(lang, 'Nous écrire', 'Write to us')}</Link>
-              </div>
-              <div className="rounded-2xl border border-oasis-sage bg-oasis-green-light/60 p-6">
-                <h2 className="text-lg font-extrabold text-slate-900">{text(lang, 'Document pour l’étranger ?', 'Document for use abroad?')}</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  {text(lang, 'Le Cameroun n’applique pas l’apostille : légalisation par l’autorité émettrice, puis MINREX, puis ambassade. Nous gérons toute la chaîne.', 'Cameroon does not use the apostille: legalisation by the issuing authority, then MINREX, then the embassy. We handle the whole chain.')}
-                </p>
-                <Link to="/services/legalisation" className="btn-primary mt-4 inline-flex">{text(lang, 'Voir la légalisation', 'See legalisation')}</Link>
-              </div>
+            <section className="mt-10 grid gap-3 sm:grid-cols-2">
+              <Link to="/contact" className="flex items-center justify-between gap-3 rounded-2xl border border-oasis-sage bg-white px-5 py-4 text-inherit no-underline transition hover:border-oasis-blue">
+                <span><span className="block font-bold text-slate-900">{text(lang, 'Document non listé ?', 'Document not listed?')}</span><span className="text-sm text-slate-500">{text(lang, 'Devis sous 24 h.', 'Quote within 24 h.')}</span></span>
+                <span className="text-oasis-blue" aria-hidden="true">→</span>
+              </Link>
+              <Link to="/services/legalisation" className="flex items-center justify-between gap-3 rounded-2xl border border-oasis-sage bg-oasis-green-light/60 px-5 py-4 text-inherit no-underline transition hover:border-oasis-blue">
+                <span><span className="block font-bold text-slate-900">{text(lang, 'Document pour l’étranger ?', 'Document for use abroad?')}</span><span className="text-sm text-slate-500">{text(lang, 'Légalisation, MINREX, ambassade.', 'Legalisation, MINREX, embassy.')}</span></span>
+                <span className="text-oasis-blue" aria-hidden="true">→</span>
+              </Link>
             </section>
           </>
         )}

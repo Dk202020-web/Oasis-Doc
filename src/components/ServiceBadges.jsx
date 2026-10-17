@@ -7,20 +7,20 @@ const styles = {
   express: 'bg-emerald-50 text-emerald-800 ring-emerald-200'
 }
 
-// Practical constraints a customer must know before ordering, shown the
-// same way on catalogue cards and on the service page.
-export default function ServiceBadges({ service, className = '' }) {
+// Practical constraints a customer must know before ordering. Lists pass
+// `max` to keep cards light; the service page shows them all.
+export default function ServiceBadges({ service, className = '', max = Infinity }) {
   const { lang } = useLang()
   const badges = []
   if (service.pricing_mode === 'quote') badges.push(['quote', text(lang, 'Sur devis', 'On quote')])
-  if (service.requires_original) badges.push(['original', text(lang, 'Original à remettre', 'Original required')])
-  if (service.requires_presence) badges.push(['presence', text(lang, 'Présence requise', 'In-person step')])
-  if (service.express_available) badges.push(['express', text(lang, 'Express disponible', 'Express available')])
+  if (service.requires_presence) badges.push(['presence', text(lang, 'Présence requise', 'In person')])
+  if (service.requires_original) badges.push(['original', text(lang, 'Original requis', 'Original needed')])
+  if (service.express_available) badges.push(['express', text(lang, 'Express', 'Express')])
   if (badges.length === 0) return null
 
   return (
     <div className={`flex flex-wrap gap-1.5 ${className}`}>
-      {badges.map(([key, label]) => (
+      {badges.slice(0, max).map(([key, label]) => (
         <span key={key} className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${styles[key]}`}>
           {label}
         </span>

@@ -18,8 +18,10 @@ import {
   priceServiceLine,
   withSurcharges,
   processingLabel,
+  startingPriceLabel,
   unitLabel
 } from '../lib/pricing'
+import { firstSentence, hasMore } from '../lib/text'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -202,7 +204,9 @@ export default function ServiceDetail() {
   const perUnit = isPerUnit(service)
   const authority = pick(service, 'issuing_authority', lang)
   const externalNote = pick(service, 'external_fees_note', lang)
-
+  const bodyDelay = pick(service, 'body_delay', lang)
+  const description = pick(service, 'description', lang)
+  const included = lang === 'en' ? service.included_en || service.included_fr : service.included_fr || service.included_en
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <nav className="mb-4 text-sm text-slate-500" aria-label={text(lang, 'Fil d’Ariane', 'Breadcrumb')}>
@@ -212,55 +216,64 @@ export default function ServiceDetail() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
         <div className="min-w-0 space-y-6">
-          <section className="card">
+          <section className="card hover:!translate-y-0">
             {service.section && <p className="text-xs font-bold uppercase tracking-[.14em] text-oasis-green-dark">{pick(service.section, 'name', lang)}</p>}
             <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{pick(service, 'name', lang)}</h1>
-            <ServiceBadges service={service} className="mt-3" />
-            {pick(service, 'description', lang) && <p className="mt-3 leading-7 text-slate-600">{pick(service, 'description', lang)}</p>}
-            <dl className="mt-4 rounded-xl bg-slate-50 px-4 py-1">
-              {authority && <InfoRow label={text(lang, 'Autorité', 'Authority')}>{authority}</InfoRow>}
-              <InfoRow label={text(lang, 'Délai indicatif', 'Typical timeline')}>
-                {processingLabel(service, lang)}
-                <span className="block text-xs text-slate-500">{text(lang, 'À compter de la confirmation du paiement et de la réception des pièces.', 'From payment confirmation and receipt of all documents.')}</span>
-              </InfoRow>
-              {service.requires_original && (
-                <InfoRow label={text(lang, 'Original', 'Original')}>
-                  {text(lang, 'Les documents originaux doivent nous être remis (dépôt à l’agence ou enlèvement). Nous vous contactons après la commande.', 'Original documents must be handed to us (drop-off or pick-up). We contact you after ordering.')}
-                </InfoRow>
-              )}
-              {service.requires_presence && (
-                <InfoRow label={text(lang, 'Présence', 'In person')}>
-                  {text(lang, 'Une étape doit être faite par vous en personne (signature, biométrie). Nous préparons tout et vous accompagnons.', 'One step must be done by you in person (signature, biometrics). We prepare everything and guide you.')}
-                </InfoRow>
-              )}
-              {externalNote && <InfoRow label={text(lang, 'Frais externes', 'External fees')}>{externalNote}</InfoRow>}
-            </dl>
-            {(lang === 'en' ? service.included_en : service.included_fr)?.length > 0 && (
-              <div className="mt-4">
-                <h2 className="text-sm font-bold text-slate-900">{text(lang, 'Ce qui est inclus', 'What’s included')}</h2>
-                <ul className="mt-2 space-y-1.5">
-                  {(lang === 'en' ? service.included_en : service.included_fr).map((line) => (
-                    <li key={line} className="flex items-start gap-2 text-sm text-slate-700">
-                      <span className="mt-0.5 text-oasis-green" aria-hidden="true">✓</span>
-                      {line}
-                    </li>
-                  ))}
-                </ul>
+            {description && <p className="mt-2 text-slate-600">{firstSentence(description, 160)}</p>}
+
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <div className="rounded-xl bg-slate-50 px-3 py-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{text(lang, 'Prix', 'Price')}</div>
+                <div className="text-sm font-bold text-oasis-blue">{startingPriceLabel(service, lang)}</div>
               </div>
-            )}
+              <div className="rounded-xl bg-slate-50 px-3 py-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{text(lang, 'Délai', 'Timeline')}</div>
+                <div className="text-sm font-bold text-slate-800">{processingLabel(service, lang)}</div>
+              </div>
+              {authority && (
+                <div className="col-span-2 rounded-xl bg-slate-50 px-3 py-2 sm:col-span-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{text(lang, 'Délivré par', 'Issued by')}</div>
+                  <div className="line-clamp-2 text-sm font-semibold text-slate-800" title={authority}>{authority}</div>
+                </div>
+              )}
+            </div>
+            <ServiceBadges service={service} className="mt-3" />
+
+            {/* Everything beyond the essentials, folded */}
+            <details className="group mt-4 rounded-xl border border-slate-200">
+              <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-semibold text-oasis-blue">
+                {text(lang, 'Détails du service', 'Service details')}
+                <span className="text-lg leading-none transition group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <div className="space-y-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-700">
+                {hasMore(description) && <p className="leading-6">{description}</p>}
+                {included?.length > 0 && (
+                  <ul className="space-y-1">
+                    {included.map((line) => (
+                      <li key={line} className="flex items-start gap-2"><span className="text-oasis-green" aria-hidden="true">✓</span>{line}</li>
+                    ))}
+                  </ul>
+                )}
+                <dl className="rounded-lg bg-slate-50 px-3 py-1">
+                  {authority && <InfoRow label={text(lang, 'Autorité', 'Authority')}>{authority}</InfoRow>}
+                  <InfoRow label={text(lang, 'Notre délai', 'Our timeline')}>{text(lang, 'Compté après paiement et réception des pièces.', 'Counted after payment and receipt of documents.')}</InfoRow>
+                  {bodyDelay && <InfoRow label={text(lang, 'Délai de l’organisme', 'Body’s processing time')}>{bodyDelay}</InfoRow>}
+                  {service.requires_original && <InfoRow label={text(lang, 'Original', 'Original')}>{text(lang, 'À nous remettre : nous organisons le dépôt ou l’enlèvement.', 'To hand over: we arrange drop-off or pick-up.')}</InfoRow>}
+                  {service.requires_presence && <InfoRow label={text(lang, 'Présence', 'In person')}>{text(lang, 'Une étape se fait en personne ; nous préparons tout.', 'One step is done in person; we prepare everything.')}</InfoRow>}
+                  {externalNote && <InfoRow label={text(lang, 'Frais externes', 'External fees')}>{externalNote}</InfoRow>}
+                </dl>
+              </div>
+            </details>
           </section>
 
-          <section className="card">
+          <section className="card hover:!translate-y-0">
             {!user && (
-              <div className="mb-4 rounded-2xl border border-oasis-blue/20 bg-oasis-blue-light/50 p-4 text-sm text-slate-700">
-                <div className="font-bold text-oasis-blue">{text(lang, 'Compte requis', 'Account required')}</div>
-                <p className="mt-1 leading-6">
-                  {text(lang, 'Pour soumettre une demande, créez un compte ou connectez-vous. Vous pouvez déjà consulter les pièces demandées ci-dessous.', 'To submit a request, create an account or sign in. You can already review the required documents below.')}
-                </p>
-              </div>
+              <p className="mb-4 rounded-xl bg-oasis-blue-light/60 px-3 py-2 text-sm text-slate-700">
+                {text(lang, 'Connectez-vous pour envoyer la demande.', 'Sign in to send the request.')}
+              </p>
             )}
 
-            <h2 className="mb-4 text-lg font-semibold">{text(lang, 'Informations et documents à fournir', 'Information and documents required')}</h2>
+            <h2 className="mb-4 text-lg font-semibold">{text(lang, 'À fournir', 'Required')}</h2>
             <div className="space-y-3">
               {requirements.map((req) => (
                 <RequirementField
@@ -303,8 +316,9 @@ export default function ServiceDetail() {
 
             {addons.length > 0 && (
               <div>
-                <p className="text-sm font-semibold text-slate-800">{text(lang, 'Démarches complémentaires', 'Additional steps')}</p>
-                <p className="mb-2 text-xs text-slate-500">{text(lang, 'Réalisées à partir des documents de cette demande.', 'Done using this request’s documents.')}</p>
+                <p className="mb-2 text-sm font-semibold text-slate-800" title={text(lang, 'Réalisées à partir des documents de cette demande.', 'Done using this request’s documents.')}>
+                  {text(lang, 'Ajouter aussi', 'Also add')}
+                </p>
                 <ul className="space-y-2">
                   {addons.map(({ service: addonService, recommended_for: recommendedFor }) => {
                     const checked = selectedAddons[addonService.id] !== undefined
@@ -341,7 +355,7 @@ export default function ServiceDetail() {
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm">
                 <input type="checkbox" className="mt-1 h-4 w-4 accent-[#1F4A37]" checked={express} onChange={(e) => setExpress(e.target.checked)} />
                 <span>
-                  <span className="font-semibold">{text(lang, 'Traitement express', 'Express processing')}</span>
+                  <span className="font-semibold">Express</span>
                   <span className="block text-xs text-slate-500">+{formatXaf(service.express_fee_xaf)} · {processingLabel(service, lang, true)}</span>
                 </span>
               </label>
@@ -350,9 +364,7 @@ export default function ServiceDetail() {
             {quote ? (
               <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
                 <div className="font-bold">{text(lang, 'Tarif sur devis', 'Price on quote')}</div>
-                <p className="mt-1 text-xs leading-5">
-                  {text(lang, 'Envoyez votre demande sans payer : nous étudions le dossier et vous communiquons le prix sous 24 h ouvrées. Vous ne payez qu’après acceptation.', 'Send your request without paying: we review the case and send the price within 1 business day. You only pay once you accept.')}
-                </p>
+                <p className="mt-0.5 text-xs">{text(lang, 'Aucun paiement maintenant. Prix envoyé sous 24 h.', 'No payment now. Price sent within 24 h.')}</p>
               </div>
             ) : (
               <div>
@@ -375,7 +387,7 @@ export default function ServiceDetail() {
                   <span className="text-xl font-extrabold text-oasis-blue">{formatXaf(price.total + addonsTotal)}</span>
                 </div>
                 {addonsNeedQuote && <p className="mt-1 text-xs text-amber-800">{text(lang, '+ éléments sur devis', '+ items on quote')}</p>}
-                <p className="mt-1 text-xs text-slate-500">{text(lang, 'Livraison choisie dans le panier.', 'Delivery chosen in the cart.')}</p>
+                <p className="mt-1 text-xs text-slate-500">{text(lang, '+ livraison au choix', '+ delivery of your choice')}</p>
               </div>
             )}
 

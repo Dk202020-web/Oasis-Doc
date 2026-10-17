@@ -342,7 +342,9 @@ function serviceDraft(service, sectionId, nextSort) {
     express_fee_xaf: str(service?.express_fee_xaf ?? 0),
     express_days_max: str(service?.express_days_max),
     external_fees_note_fr: str(service?.external_fees_note_fr),
-    external_fees_note_en: str(service?.external_fees_note_en)
+    external_fees_note_en: str(service?.external_fees_note_en),
+    body_delay_fr: str(service?.body_delay_fr),
+    body_delay_en: str(service?.body_delay_en)
   }
 }
 
@@ -378,7 +380,9 @@ function servicePayload(draft) {
     express_fee_xaf: draft.express_available ? toNum(draft.express_fee_xaf) : 0,
     express_days_max: draft.express_available ? toIntOrNull(draft.express_days_max) : null,
     external_fees_note_fr: draft.external_fees_note_fr.trim() || null,
-    external_fees_note_en: draft.external_fees_note_en.trim() || null
+    external_fees_note_en: draft.external_fees_note_en.trim() || null,
+    body_delay_fr: draft.body_delay_fr.trim() || null,
+    body_delay_en: draft.body_delay_en.trim() || null
   }
 }
 
@@ -564,6 +568,8 @@ function ServiceEditor({ service, sectionId, sections, allServices, nextSort, on
                 )}
 
                 <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={text(lang, 'Délai de l’organisme (FR)', 'Body’s processing time (FR)')} hint={text(lang, 'Affiché à part : ex. « Environ 7 semaines chez WES ».', 'Shown separately: e.g. “About 7 weeks at WES”.')}><TextInput value={draft.body_delay_fr} onChange={(v) => set('body_delay_fr', v)} /></Field>
+                  <Field label={text(lang, 'Délai de l’organisme (EN)', 'Body’s processing time (EN)')}><TextInput value={draft.body_delay_en} onChange={(v) => set('body_delay_en', v)} /></Field>
                   <Field label={text(lang, 'Délai minimum (jours ouvrés)', 'Minimum timeline (business days)')}><NumberInput min="0" value={draft.processing_days_min} onChange={(v) => set('processing_days_min', v)} /></Field>
                   <Field label={text(lang, 'Délai maximum (jours ouvrés)', 'Maximum timeline (business days)')}><NumberInput min="0" value={draft.processing_days_max} onChange={(v) => set('processing_days_max', v)} /></Field>
                 </div>

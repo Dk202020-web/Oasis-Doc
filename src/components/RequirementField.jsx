@@ -166,7 +166,7 @@ export default function RequirementField({ requirement, value, onChange, invalid
           </span>
         )}
       </div>
-      {help && <p className="mb-2 text-xs leading-5 text-slate-500">{help}</p>}
+      {help && <p className="mb-2 line-clamp-2 text-xs text-slate-500" title={help}>{help}</p>}
       {control}
     </div>
   )
