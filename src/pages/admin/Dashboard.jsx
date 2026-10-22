@@ -100,7 +100,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl bg-gradient-to-br from-[#1F4A37] to-[#102E22] p-4 text-white">
+        <div className="rounded-2xl bg-gradient-to-br from-[#07864A] to-[#166534] p-4 text-white">
           <div className="text-xs font-semibold uppercase tracking-wide text-white/70">{text(lang, 'Chiffre du mois (payé)', 'Month revenue (paid)')}</div>
           <div className="mt-1 text-2xl font-bold">{formatXaf(counts.month_revenue_xaf)}</div>
         </div>

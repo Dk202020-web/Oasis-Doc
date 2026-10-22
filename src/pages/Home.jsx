@@ -25,7 +25,7 @@ const benefits = [
 export default function Home() {
   const { lang } = useLang()
 
-  return <div className="home-page overflow-hidden bg-[#fcfdfc]">
+  return <div className="home-page overflow-hidden bg-[#F7F9F7]">
     <section className="relative mx-auto max-w-7xl px-4 pb-7 pt-10 sm:px-6 lg:px-8 lg:pb-10 lg:pt-16">
       <div className="grid items-center gap-10 lg:grid-cols-[.96fr_1.04fr] lg:gap-8">
         <div className="relative z-10 max-w-xl">

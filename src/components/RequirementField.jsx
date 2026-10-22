@@ -152,11 +152,11 @@ export default function RequirementField({ requirement, value, onChange, invalid
 
   return (
     <div
-      className={`rounded-2xl border p-4 ${invalid ? 'border-red-300 bg-red-50/40' : 'border-slate-200 bg-slate-50/70'}`}
+      className={`rounded-2xl border p-4 transition-colors focus-within:bg-white ${invalid ? 'border-red-300 bg-red-50/40 focus-within:border-red-400' : 'border-slate-200 bg-[#F7F9F7] focus-within:border-oasis-green/50'}`}
       data-requirement-id={requirement.id}
     >
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <label className="label !mb-0" htmlFor={inputId}>
+        <label className="label !mb-0 !font-semibold !text-slate-800" htmlFor={inputId}>
           {label}
           {requirement.is_required && <span className="text-red-500"> *</span>}
         </label>

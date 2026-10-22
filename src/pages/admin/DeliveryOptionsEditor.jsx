@@ -98,9 +98,9 @@ export default function DeliveryOptionsEditor() {
         <label className="block"><span className="label">{text(lang, 'Description (EN)', 'Description (EN)')}</span><input className="input" value={draft.description_en} onChange={(e) => onChange('description_en', e.target.value)} /></label>
         <label className="block"><span className="label">{text(lang, 'Frais (FCFA)', 'Fee (FCFA)')}</span><input type="number" min="0" className="input" value={draft.fee_xaf} disabled={draft.is_quote} onChange={(e) => onChange('fee_xaf', e.target.value)} /></label>
         <div className="flex flex-wrap items-end gap-4 pb-2 text-sm">
-          <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#1F4A37]" checked={draft.requires_address} onChange={(e) => onChange('requires_address', e.target.checked)} />{text(lang, 'Adresse requise', 'Address required')}</label>
-          <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#1F4A37]" checked={draft.is_quote} onChange={(e) => onChange('is_quote', e.target.checked)} />{text(lang, 'Sur devis', 'On quote')}</label>
-          <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#1F4A37]" checked={draft.active} onChange={(e) => onChange('active', e.target.checked)} />{text(lang, 'Proposé', 'Offered')}</label>
+          <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#07864A]" checked={draft.requires_address} onChange={(e) => onChange('requires_address', e.target.checked)} />{text(lang, 'Adresse requise', 'Address required')}</label>
+          <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#07864A]" checked={draft.is_quote} onChange={(e) => onChange('is_quote', e.target.checked)} />{text(lang, 'Sur devis', 'On quote')}</label>
+          <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#07864A]" checked={draft.active} onChange={(e) => onChange('active', e.target.checked)} />{text(lang, 'Proposé', 'Offered')}</label>
         </div>
       </div>
     )

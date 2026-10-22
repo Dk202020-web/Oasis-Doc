@@ -21,7 +21,7 @@ export default function EquivalenceSpotlight({ compact = false }) {
     return (
       <Link
         to="/equivalence-diplome"
-        className="group flex flex-col gap-3 rounded-2xl bg-gradient-to-r from-[#102E22] via-[#1F4A37] to-[#2E6A4B] p-5 text-white no-underline shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        className="group flex flex-col gap-3 rounded-2xl bg-gradient-to-r from-[#166534] via-[#07864A] to-[#287653] p-5 text-white no-underline shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-6"
       >
         <span className="flex items-center gap-4">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl" aria-hidden="true">🎓</span>
@@ -39,7 +39,7 @@ export default function EquivalenceSpotlight({ compact = false }) {
   }
 
   return (
-    <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#102E22] via-[#1F4A37] to-[#2E6A4B] text-white shadow-[0_30px_60px_-35px_rgba(16,46,34,.8)]">
+    <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#166534] via-[#07864A] to-[#287653] text-white shadow-[0_30px_60px_-35px_rgba(22,101,52,.8)]">
       <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-[.16em]">

@@ -24,7 +24,7 @@ export default function HowItWorks() {
 
   return <div className="how-page bg-oasis-bg py-12 sm:py-16">
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <section className="rounded-[1.75rem] border border-[#e4e8df] bg-white px-5 py-12 shadow-[0_18px_50px_-40px_rgba(16,46,34,.48)] sm:px-8 lg:px-12 lg:py-16">
+      <section className="rounded-[1.75rem] border border-[#e4e8df] bg-white px-5 py-12 shadow-[0_18px_50px_-40px_rgba(22,101,52,.48)] sm:px-8 lg:px-12 lg:py-16">
         <header className="mx-auto max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[.18em] text-oasis-green">Oasis-Doc</p><h1 className="mt-3 text-4xl font-bold tracking-[-.03em] text-oasis-charcoal sm:text-5xl">{text(lang, 'Comment ça marche ?', 'How it works?')}</h1><div className="mx-auto mt-5 flex w-14 items-center gap-1"><span className="h-1 flex-1 rounded-full bg-oasis-green" /><span className="h-1.5 w-1.5 rounded-full bg-oasis-green" /></div><p className="mt-6 text-lg text-slate-600">{text(lang, 'Un service en 3 étapes simples, rapide et sécurisé.', 'A simple, fast and secure 3-step service.')}</p></header>
 
         <div className="relative mt-16 grid gap-12 md:grid-cols-3 md:gap-7"><div className="how-connector how-connector--one" /><div className="how-connector how-connector--two" />{steps.map((step) => <article className="how-step-card" key={step.number}><div className={`how-step-icon how-step-icon--${step.color}`}><StepIcon type={step.icon} /></div><div className={`how-step-number how-step-number--${step.color}`}>{step.number}</div><h2>{text(lang, step.titleFr, step.titleEn)}</h2><p>{text(lang, step.bodyFr, step.bodyEn)}</p></article>)}</div>

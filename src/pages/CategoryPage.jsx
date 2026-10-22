@@ -85,7 +85,7 @@ export default function CategoryPage() {
         <Link to="/services">Services</Link> <span aria-hidden="true">›</span> {pick(category, 'name', lang)}
       </nav>
 
-      <header className="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#1F4A37] to-[#102E22] px-5 py-6 text-white shadow-[0_12px_20px_-14px_rgba(15,23,42,.35)] sm:px-8 sm:py-8">
+      <header className="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#07864A] to-[#166534] px-5 py-6 text-white shadow-[0_12px_20px_-14px_rgba(15,23,42,.35)] sm:px-8 sm:py-8">
         <div className="flex items-center gap-5">
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-bold sm:text-3xl">{pick(category, 'name', lang)}</h1>

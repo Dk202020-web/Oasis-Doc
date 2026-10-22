@@ -75,7 +75,7 @@ function TextArea({ value, onChange, rows = 3, ...props }) {
 function Toggle({ checked, onChange, label, hint }) {
   return (
     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm">
-      <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#1F4A37]" checked={Boolean(checked)} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#07864A]" checked={Boolean(checked)} onChange={(e) => onChange(e.target.checked)} />
       <span>
         <span className="font-semibold text-slate-800">{label}</span>
         {hint && <span className="block text-xs text-slate-500">{hint}</span>}

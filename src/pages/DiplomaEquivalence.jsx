@@ -103,20 +103,22 @@ export default function DiplomaEquivalence() {
 
   return (
     <div className="bg-oasis-bg pb-16">
-      <section className="bg-gradient-to-br from-[#102E22] via-[#1F4A37] to-[#2E6A4B] text-white">
-        <div className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:pt-14">
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-white/70">{text(lang, 'Équivalence de diplômes', 'Diploma equivalence')}</p>
-          <h1 className="mt-3 max-w-3xl text-3xl font-bold leading-tight sm:text-5xl">
-            {text(lang, 'Vos diplômes camerounais, reconnus à l’étranger.', 'Your Cameroonian diplomas, recognised abroad.')}
-          </h1>
-          <p className="mt-3 text-white/85">{text(lang, 'Choisissez votre destination, nous montons le dossier.', 'Choose your destination, we build the file.')}</p>
-        </div>
+      <section>
+        <img
+          src="/Banner.png"
+          alt="Diploma equivalence banner"
+          width={2560}
+          height={960}
+          fetchPriority="high"
+          decoding="async"
+          className="h-auto w-full"
+        />
       </section>
 
       <div className="mx-auto max-w-6xl px-4">
         <ol className="-mt-7 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {STEPS.map((step, index) => (
-            <li key={step.fr} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_12px_24px_-18px_rgba(16,46,34,.45)] ring-1 ring-slate-200/80">
+            <li key={step.fr} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_12px_24px_-18px_rgba(22,101,52,.45)] ring-1 ring-slate-200/80">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-oasis-blue text-sm font-bold text-white">{index + 1}</span>
               <span className="min-w-0">
                 <span className="block text-sm font-bold text-slate-900">{lang === 'en' ? step.en : step.fr}</span>

@@ -11,7 +11,7 @@ body {
   @apply bg-oasis-bg text-oasis-charcoal antialiased;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   font-size: 17px;
-  background-image: radial-gradient(circle at top, rgba(132, 180, 130, 0.08), transparent 32%);
+  background-image: radial-gradient(circle at top, rgba(7, 134, 74, 0.05), transparent 32%);
 }
 
 img {
@@ -31,7 +31,7 @@ h1, h2, h3 {
   text-wrap: balance;
 }
 
-::selection { background: #D9EAD9; color: #102E22; }
+::selection { background: #E8F5EC; color: #166534; }
 
 a {
   @apply text-oasis-blue;
@@ -63,7 +63,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(31, 74, 55, .55);
+  outline: 3px solid rgba(7, 134, 74, .55);
   outline-offset: 2px;
 }
 
@@ -82,22 +82,22 @@ a {
 }
 
 .home-eyebrow { @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-oasis-green-dark; }
-.home-eyebrow span { @apply h-2 w-2 rounded-full bg-oasis-green shadow-[0_0_0_4px_rgba(83,185,54,.12)]; }
+.home-eyebrow span { @apply h-2 w-2 rounded-full bg-oasis-green shadow-[0_0_0_4px_rgba(7,134,74,.12)]; }
 .home-action { @apply flex min-h-[5.1rem] items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-left text-[15px] font-bold leading-5 text-slate-800 shadow-[0_10px_20px_-18px_rgba(15,23,42,.7)] transition-all duration-300 hover:-translate-y-1 hover:border-oasis-green/40 hover:shadow-lg; }
 .home-action svg:last-child { @apply ml-auto transition-transform duration-300; }
 .home-action:hover svg:last-child { transform: translateX(0.25rem); }
 .home-action--primary { @apply border-oasis-green bg-oasis-green text-white hover:bg-oasis-green-dark; }
 .home-action__icon { @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-oasis-green-light text-oasis-green-dark; }
 .home-action--primary .home-action__icon { @apply bg-white/15 text-white; }
-.hero-photo-frame { @apply relative min-h-[25rem] overflow-hidden rounded-[2.1rem] bg-gradient-to-br from-oasis-green-dark via-oasis-green to-oasis-sage shadow-[0_30px_65px_-30px_rgba(16,46,34,.7)]; }
+.hero-photo-frame { @apply relative min-h-[25rem] overflow-hidden rounded-[2.1rem] bg-gradient-to-br from-oasis-green-dark via-oasis-green to-oasis-sage shadow-[0_30px_65px_-30px_rgba(22,101,52,.7)]; }
 .hero-photo-frame::after { content: ""; @apply absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-oasis-green-dark/35 to-transparent; }
 .hero-person-photo { @apply absolute inset-0 h-full w-full object-cover object-center; }
-.hero-photo-fallback { @apply absolute inset-0 flex items-end justify-center bg-[radial-gradient(circle_at_72%_24%,rgba(255,255,255,.42)_0,rgba(255,255,255,.42)_14%,transparent_14.3%),linear-gradient(135deg,#163E2D_0%,#2E6A4B_52%,#A9C9AF_100%)]; }
+.hero-photo-fallback { @apply absolute inset-0 flex items-end justify-center bg-[radial-gradient(circle_at_72%_24%,rgba(255,255,255,.42)_0,rgba(255,255,255,.42)_14%,transparent_14.3%),linear-gradient(135deg,#166534_0%,#287653_52%,#E8F5EC_100%)]; }
 .hero-fallback-document { @apply mb-12 w-[58%] rotate-[-5deg] rounded-xl bg-white p-7 shadow-2xl; }
 .hero-fallback-document span { @apply text-[10px] font-bold tracking-[.22em] text-oasis-green-dark; }
 .hero-fallback-document strong { @apply mt-5 block text-2xl leading-tight text-slate-800; }
 .hero-fallback-document i { @apply mt-8 block h-2 w-3/4 rounded-full bg-oasis-green-light; }
-.hero-dots { @apply absolute -left-4 top-0 h-32 w-32 bg-[radial-gradient(circle,#2E6A4B_1.5px,transparent_1.8px)] [background-size:14px_14px] opacity-70; }
+.hero-dots { @apply absolute -left-4 top-0 h-32 w-32 bg-[radial-gradient(circle,#287653_1.5px,transparent_1.8px)] [background-size:14px_14px] opacity-70; }
 .hero-orb { @apply absolute -right-8 top-20 h-40 w-40 rounded-full bg-oasis-green-light/70; }
 .hero-badges { @apply absolute -bottom-1 -right-1 z-10 hidden w-48 space-y-3 sm:block; }
 .hero-badge { @apply flex items-center gap-3 rounded-xl border border-white/80 bg-white/95 p-3 shadow-lg backdrop-blur transition-transform duration-300 hover:-translate-x-1; }
@@ -108,7 +108,7 @@ a {
 .home-benefit__icon { @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-oasis-green-light text-oasis-green-dark; }
 .home-benefit h2 { @apply text-[15px] font-bold text-slate-900; }
 .home-benefit p { @apply mt-1 text-sm leading-5 text-slate-500; }
-.home-assurance { @apply flex flex-col justify-between gap-5 rounded-2xl bg-gradient-to-r from-oasis-green-dark via-oasis-blue to-oasis-green px-6 py-5 text-white shadow-[0_15px_30px_-22px_rgba(16,46,34,.8)] lg:flex-row lg:items-center; }
+.home-assurance { @apply flex flex-col justify-between gap-5 rounded-2xl bg-gradient-to-r from-oasis-green-dark via-oasis-blue to-oasis-green px-6 py-5 text-white shadow-[0_15px_30px_-22px_rgba(22,101,52,.8)] lg:flex-row lg:items-center; }
 .home-assurance strong { @apply block text-base; }
 .home-assurance p { @apply mt-1 text-sm text-white/80; }
 .home-assurance > div:first-child { @apply min-w-0; }
@@ -118,13 +118,13 @@ a {
 .home-assurance__right > span { @apply uppercase tracking-wider text-white/75; }
 .home-assurance__right b { @apply rounded-md bg-white/15 px-3 py-2 text-sm; }
 
-.how-step-card { @apply relative min-h-64 rounded-xl border border-[#e6e9e4] bg-white px-6 pb-7 pt-16 text-center shadow-[0_12px_24px_-22px_rgba(16,46,34,.45)] transition-all duration-300 hover:-translate-y-1 hover:border-oasis-sage hover:shadow-xl; }
+.how-step-card { @apply relative min-h-64 rounded-xl border border-[#e6e9e4] bg-white px-6 pb-7 pt-16 text-center shadow-[0_12px_24px_-22px_rgba(22,101,52,.45)] transition-all duration-300 hover:-translate-y-1 hover:border-oasis-sage hover:shadow-xl; }
 .how-step-card h2 { @apply text-lg font-bold text-oasis-charcoal; }
 .how-step-card p { @apply mt-4 text-sm leading-7 text-slate-600; }
 .how-step-icon { @apply absolute -top-9 left-1/2 flex h-[4.5rem] w-[4.5rem] -translate-x-1/2 items-center justify-center rounded-full border-4 border-white shadow-md; }
 .how-step-icon--forest { @apply bg-oasis-green-light text-oasis-green; }
 .how-step-icon--gold { @apply bg-[#f9efd1] text-[#b07c18]; }
-.how-step-icon--sage { @apply bg-[#e5f0e6] text-oasis-green-dark; }
+.how-step-icon--sage { @apply bg-[#E8F5EC] text-oasis-green-dark; }
 .how-step-number { @apply mb-4 inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white; }
 .how-step-number--forest { @apply bg-oasis-blue; }
 .how-step-number--gold { @apply bg-[#d5a327]; }

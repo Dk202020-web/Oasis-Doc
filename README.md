@@ -35,7 +35,7 @@ services are pre-seeded so you can test end-to-end immediately.
    requirement fields, so you have real data to click through.
 4. To enable the diploma-equivalence workflow and its complete localized
    country list, run migrations `0002` through `0006` in filename order.
-5. **Required:** run `0007` through `0014` in order. (If you ever re-run
+5. **Required:** run `0007` through `0015` in order. (If you ever re-run
    one of them, re-run all the following ones too: later migrations
    update the `submit_order()` checkout function.)
    - `0008_security_hardening.sql` locks down roles, deliverable downloads
@@ -62,6 +62,8 @@ services are pre-seeded so you can test end-to-end immediately.
    - `0014_shorter_timelines.sql` shows our own handling time (3 weeks
      max) and moves the official body's processing time to the service
      details.
+   - `0015_security_hardening.sql` makes new tracking references
+     unguessable and limits public settings reads to WhatsApp contacts.
    - **Skip `supabase/seed.sql`** on a real project: it is superseded by
      `0011`.
 6. **Supabase → Authentication → URL Configuration:** set the Site URL to

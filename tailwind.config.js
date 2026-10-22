@@ -4,18 +4,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Oasis-Doc design palette: deep forest, cream, charcoal, sage and neutral gray.
+        // Oasis-Doc palette from the refreshed green and soft-white color system.
         oasis: {
-          blue: '#1F4A37',
-          'blue-dark': '#102E22',
-          'blue-light': '#E5F0E6',
-          green: '#2E6A4B',
-          'green-dark': '#163E2D',
-          'green-light': '#D9EAD9',
-          bg: '#FCF9F2',
-          cream: '#FCF9F2',
+          blue: '#07864A',
+          'blue-dark': '#166534',
+          'blue-light': '#E8F5EC',
+          green: '#287653',
+          'green-dark': '#166534',
+          'green-light': '#E8F5EC',
+          bg: '#F7F9F7',
+          cream: '#F7F9F7',
           charcoal: '#202521',
-          sage: '#A9C9AF',
+          sage: '#E8F5EC',
           neutral: '#89918B'
         }
       }

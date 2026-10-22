@@ -66,7 +66,7 @@ export default function Suivi() {
           </button>
         </form>
         <p className="mt-3 text-xs text-slate-500">
-          {text(lang, 'Exemple : OD-123456-AB12CD', 'Example: OD-123456-AB12CD')}
+          {text(lang, 'Exemple : OD-261022-0123456789ABCDEF0123456789ABCDEF', 'Example: OD-261022-0123456789ABCDEF0123456789ABCDEF')}
         </p>
       </div>
 

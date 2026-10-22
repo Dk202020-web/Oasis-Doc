@@ -23,6 +23,13 @@ function safeFileName(name) {
     .slice(-120)
 }
 
+function previewType(file) {
+  const name = String(file?.file_name || file?.storage_path || '').toLowerCase()
+  if (/\.pdf$/.test(name)) return 'pdf'
+  if (/\.(png|jpe?g|gif|webp|bmp|avif)$/.test(name)) return 'image'
+  return null
+}
+
 function whatsappLinkFor(phone, orderRef) {
   const digits = String(phone || '').replace(/[^\d]/g, '')
   if (digits.length < 8) return null
@@ -52,6 +59,8 @@ export default function RequestDetail() {
   const [requirements, setRequirements] = useState([])
   const [files, setFiles] = useState([])
   const [deliverables, setDeliverables] = useState([])
+  const [preview, setPreview] = useState(null)
+  const [previewLoading, setPreviewLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [statusDraft, setStatusDraft] = useState('pending')
@@ -95,6 +104,15 @@ export default function RequestDetail() {
   useEffect(() => {
     load()
   }, [load])
+
+  useEffect(() => {
+    if (!preview) return undefined
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setPreview(null)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [preview])
 
   async function saveStatus(e) {
     e.preventDefault()
@@ -178,6 +196,20 @@ export default function RequestDetail() {
       return
     }
     window.location.assign(data.signedUrl)
+  }
+
+  async function previewFile(bucket, file) {
+    setPreviewLoading(true)
+    const { data, error } = await supabase.storage
+      .from(bucket)
+      .createSignedUrl(file.storage_path, 5 * 60)
+    setPreviewLoading(false)
+    if (error || !data?.signedUrl) {
+      console.error(error)
+      toast.error(text(lang, 'Preview indisponible pour le moment.', 'Preview unavailable right now.'))
+      return
+    }
+    setPreview({ ...file, bucket, url: data.signedUrl, type: previewType(file) })
   }
 
   async function handleDeliverable(e) {
@@ -322,9 +354,16 @@ export default function RequestDetail() {
                   <span className="min-w-0 break-words">
                     <span className="text-slate-500">{fieldLabel(f.requirement_id)}</span> — {f.file_name}
                   </span>
-                  <button onClick={() => openFile('order-source-files', f)} className="shrink-0 text-oasis-blue">
-                    {text(lang, 'Télécharger', 'Download')}
-                  </button>
+                  <span className="flex shrink-0 items-center gap-3">
+                    {previewType(f) && (
+                      <button type="button" onClick={() => previewFile('order-source-files', f)} disabled={previewLoading} className="font-semibold text-oasis-blue disabled:opacity-50">
+                        {text(lang, 'Aperçu', 'Preview')}
+                      </button>
+                    )}
+                    <button type="button" onClick={() => openFile('order-source-files', f)} className="font-semibold text-oasis-blue">
+                      {text(lang, 'Télécharger', 'Download')}
+                    </button>
+                  </span>
                 </li>
               ))}
               {files.length === 0 && <li className="text-slate-400">{text(lang, 'Aucun fichier soumis.', 'No files submitted.')}</li>}
@@ -341,9 +380,16 @@ export default function RequestDetail() {
                       {index === 0 && <span className="ml-2 rounded-full bg-oasis-green-light px-2 py-0.5 text-xs font-semibold text-oasis-green-dark">{text(lang, 'version actuelle', 'current')}</span>}
                       <span className="ml-2 text-xs text-slate-400">{new Date(f.created_at).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR')}</span>
                     </span>
-                    <button onClick={() => openFile('order-deliverables', f)} className="shrink-0 text-oasis-blue">
-                      {text(lang, 'Ouvrir', 'Open')}
-                    </button>
+                    <span className="flex shrink-0 items-center gap-3">
+                      {previewType(f) && (
+                        <button type="button" onClick={() => previewFile('order-deliverables', f)} disabled={previewLoading} className="font-semibold text-oasis-blue disabled:opacity-50">
+                          {text(lang, 'Aperçu', 'Preview')}
+                        </button>
+                      )}
+                      <button type="button" onClick={() => openFile('order-deliverables', f)} className="font-semibold text-oasis-blue">
+                        {text(lang, 'Télécharger', 'Download')}
+                      </button>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -466,6 +512,35 @@ export default function RequestDetail() {
           </Panel>
         </div>
       </div>
+
+      {preview && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/70 p-3 sm:p-6"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setPreview(null) }}
+        >
+          <section role="dialog" aria-modal="true" aria-label={text(lang, 'Aperçu du fichier', 'File preview')} className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <header className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
+              <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800">{preview.file_name}</h2>
+              <a href={preview.url} target="_blank" rel="noreferrer" className="shrink-0 text-sm font-semibold text-oasis-blue">
+                {text(lang, 'Ouvrir dans un nouvel onglet', 'Open in new tab')}
+              </a>
+              <button type="button" onClick={() => openFile(preview.bucket, preview)} className="shrink-0 text-sm font-semibold text-oasis-blue">
+                {text(lang, 'Télécharger', 'Download')}
+              </button>
+              <button type="button" onClick={() => setPreview(null)} className="shrink-0 rounded-lg px-2 py-1 text-xl leading-none text-slate-500 hover:bg-slate-100" aria-label={text(lang, 'Fermer', 'Close')}>
+                ×
+              </button>
+            </header>
+            <div className="min-h-0 flex-1 overflow-auto bg-slate-100 p-2 sm:p-4">
+              {preview.type === 'image' ? (
+                <img src={preview.url} alt={preview.file_name} className="mx-auto max-h-[calc(94vh-6rem)] max-w-full object-contain" />
+              ) : (
+                <iframe src={preview.url} title={preview.file_name} className="h-[75vh] min-h-[24rem] w-full rounded-lg bg-white" />
+              )}
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   )
 }

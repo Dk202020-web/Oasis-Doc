@@ -46,8 +46,7 @@ export default function ServicesLanding() {
         .filter((service) => service.is_active)
         .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
         .map((service) => ({ ...service, section })))
-    const highlights = [...services.filter((s) => s.is_featured), ...services.filter((s) => !s.is_featured)].slice(0, 3)
-    return { category, services, highlights }
+    return { category, services, highlights: services.slice(0, 3) }
   }), [categories])
 
   const results = useMemo(() => {
@@ -99,8 +98,8 @@ export default function ServicesLanding() {
 
             <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {catalogue.map(({ category, services, highlights }, index) => (
-                <article key={category.id} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_20px_-14px_rgba(15,23,42,.35)] ring-1 ring-slate-200/80">
-                  <div className="bg-gradient-to-br from-[#1F4A37] to-[#102E22] px-5 py-5 text-white">
+                <article key={category.id} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_20px_-14px_rgba(15,23,42,.35)] ring-1 ring-slate-200/80 transition-all duration-300 hover:-translate-y-1 hover:ring-2 hover:ring-oasis-green/40 hover:shadow-xl focus-within:-translate-y-1 focus-within:ring-2 focus-within:ring-oasis-green/40 motion-reduce:transform-none">
+                  <div className="bg-gradient-to-br from-[#07864A] to-[#166534] px-5 py-5 text-white">
                     <div className="flex items-center gap-4">
                       <div className="min-w-0 flex-1">
                         <h2 className="text-xl font-extrabold tracking-[-.025em]">{pick(category, 'name', lang)}</h2>
@@ -108,27 +107,28 @@ export default function ServicesLanding() {
                           {services.length} {text(lang, services.length > 1 ? 'services' : 'service', services.length > 1 ? 'services' : 'service')}
                         </p>
                       </div>
-                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/20">
-                        <img src={getCategoryImageUrl(category, index)} alt="" className="h-full w-full object-contain p-2" loading="lazy" />
-                      </div>
+                      <img src={getCategoryImageUrl(category, index)} alt="" className="h-[3.75rem] w-[3.75rem] max-w-none shrink-0 object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,.16)]" loading="lazy" />
                     </div>
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    <ul className="space-y-2.5">
-                      {highlights.map((service) => (
-                        <li key={service.id}>
-                          <Link className="group flex items-start justify-between gap-3 text-sm no-underline" to={serviceUrl(service)}>
-                            <span className="line-clamp-1 text-slate-700 group-hover:text-oasis-blue">{pick(service, 'name', lang)}</span>
-                            <span className="shrink-0 text-xs font-extrabold text-oasis-blue">{startingPriceLabel(service, lang)}</span>
-                          </Link>
-                        </li>
-                      ))}
-                      {services.length === 0 && <li className="text-sm text-slate-400">{text(lang, 'Services bientôt disponibles.', 'Services coming soon.')}</li>}
-                    </ul>
-                    <div className="mt-auto pt-5">
+                    {highlights.length > 0 ? (
+                      <ul className="divide-y divide-slate-100">
+                        {highlights.map((service) => (
+                          <li key={service.id}>
+                            <Link className="group flex items-start justify-between gap-3 py-2.5 text-sm no-underline" to={serviceUrl(service)}>
+                              <span className="line-clamp-1 text-slate-700 group-hover:text-oasis-blue">{pick(service, 'name', lang)}</span>
+                              <span className="shrink-0 text-xs font-extrabold text-oasis-blue">{startingPriceLabel(service, lang)}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-sm text-slate-500">{text(lang, 'Services bient\u00f4t disponibles.', 'Services coming soon.')}</p>
+                    )}
+                    <div className="mt-auto pt-4">
                       <Link
                         to={`/services/${category.slug}`}
-                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-oasis-blue px-4 py-3 text-sm font-extrabold text-white no-underline transition hover:bg-oasis-blue-dark"
+                        className="flex w-full items-center justify-between rounded-xl border border-oasis-green/20 bg-oasis-green-light/40 px-4 py-3 text-sm font-bold text-oasis-green-dark no-underline transition hover:border-oasis-green/40 hover:bg-oasis-green-light"
                       >
                         {text(lang, 'Voir tous les services', 'View all services')}
                         <Arrow />

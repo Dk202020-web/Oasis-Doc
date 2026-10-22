@@ -4,7 +4,8 @@
 -- What this does:
 -- 1) Normalizes email casing/spacing in public.users and public.admin_invites
 -- 2) Removes duplicate admin invite rows that collapse to the same email
--- 3) Promotes any already-existing users whose email is present in admin_invites
+-- 3) Promotes only already-existing users with a confirmed auth email that
+--    is present in admin_invites
 -- 4) Leaves existing admins alone unless they are matched by invite data
 --
 -- Run in the Supabase SQL editor.
@@ -40,13 +41,16 @@ using ranked_invites ri
 where ai.id = ri.id
   and ri.rn > 1;
 
--- Re-promote any existing users whose normalized email is on the invite list.
+-- Promote only confirmed auth accounts whose current auth email is invited.
 update public.users u
 set role = 'admin'
-where exists (
+from auth.users au
+where au.id = u.id
+  and au.email_confirmed_at is not null
+  and exists (
   select 1
   from public.admin_invites i
-  where lower(btrim(i.email)) = lower(btrim(u.email))
+  where lower(btrim(i.email)) = lower(btrim(au.email))
 );
 
 -- Optional review query:

@@ -234,7 +234,7 @@ export default function Cart() {
               <div className="space-y-2">
                 {deliveryOptions.map((option) => (
                   <label key={option.code} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${option.code === deliveryCode ? 'border-oasis-blue bg-oasis-blue-light/40' : 'border-slate-200'}`}>
-                    <input type="radio" name="delivery" className="mt-1 accent-[#1F4A37]" checked={option.code === deliveryCode} onChange={() => setDeliveryCode(option.code)} disabled={submitting} />
+                    <input type="radio" name="delivery" className="mt-1 accent-[#07864A]" checked={option.code === deliveryCode} onChange={() => setDeliveryCode(option.code)} disabled={submitting} />
                     <span className="min-w-0 flex-1">
                       <span className="flex justify-between gap-2 font-semibold">
                         <span>{pick(option, 'label', lang)}</span>

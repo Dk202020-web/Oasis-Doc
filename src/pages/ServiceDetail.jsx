@@ -219,7 +219,23 @@ export default function ServiceDetail() {
           <section className="card hover:!translate-y-0">
             {service.section && <p className="text-xs font-bold uppercase tracking-[.14em] text-oasis-green-dark">{pick(service.section, 'name', lang)}</p>}
             <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{pick(service, 'name', lang)}</h1>
-            {description && <p className="mt-2 text-slate-600">{firstSentence(description, 160)}</p>}
+            {description && <p className="mt-2 line-clamp-2 max-w-3xl text-sm leading-6 text-slate-600">{firstSentence(description, 112)}</p>}
+
+            {included?.length > 0 && (
+              <div className="mt-5 rounded-2xl bg-oasis-green-light/40 p-4">
+                <h2 className="mb-3 text-xs font-bold uppercase tracking-[.14em] text-oasis-green-dark">{text(lang, 'Inclus dans ce service', 'Included in this service')}</h2>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {included.slice(0, 4).map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-sm leading-5 text-slate-700">
+                      <svg className="mt-0.5 h-4 w-4 shrink-0 text-oasis-green" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="m3.5 8.2 3 3 6-6.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
               <div className="rounded-xl bg-slate-50 px-3 py-2">
@@ -247,13 +263,6 @@ export default function ServiceDetail() {
               </summary>
               <div className="space-y-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-700">
                 {hasMore(description) && <p className="leading-6">{description}</p>}
-                {included?.length > 0 && (
-                  <ul className="space-y-1">
-                    {included.map((line) => (
-                      <li key={line} className="flex items-start gap-2"><span className="text-oasis-green" aria-hidden="true">✓</span>{line}</li>
-                    ))}
-                  </ul>
-                )}
                 <dl className="rounded-lg bg-slate-50 px-3 py-1">
                   {authority && <InfoRow label={text(lang, 'Autorité', 'Authority')}>{authority}</InfoRow>}
                   <InfoRow label={text(lang, 'Notre délai', 'Our timeline')}>{text(lang, 'Compté après paiement et réception des pièces.', 'Counted after payment and receipt of documents.')}</InfoRow>
@@ -273,7 +282,7 @@ export default function ServiceDetail() {
               </p>
             )}
 
-            <h2 className="mb-4 text-lg font-semibold">{text(lang, 'À fournir', 'Required')}</h2>
+            <h2 className="mb-4 border-b border-slate-100 pb-3 text-lg font-bold text-slate-900">{text(lang, 'À fournir', 'Required')}</h2>
             <div className="space-y-3">
               {requirements.map((req) => (
                 <RequirementField
@@ -327,7 +336,7 @@ export default function ServiceDetail() {
                     return (
                       <li key={addonService.id} className={`rounded-xl border p-3 text-sm transition ${checked ? 'border-oasis-blue bg-oasis-blue-light/40' : recommended ? 'border-amber-300 bg-amber-50/60' : 'border-slate-200'}`}>
                         <label className="flex cursor-pointer items-start gap-3">
-                          <input type="checkbox" className="mt-1 h-4 w-4 accent-[#1F4A37]" checked={checked} onChange={(e) => toggleAddon(addonService, e.target.checked)} />
+                          <input type="checkbox" className="mt-1 h-4 w-4 accent-[#07864A]" checked={checked} onChange={(e) => toggleAddon(addonService, e.target.checked)} />
                           <span className="min-w-0 flex-1">
                             <span className="flex flex-wrap items-center gap-x-2 font-semibold">
                               {pick(addonService, 'name', lang)}
@@ -353,7 +362,7 @@ export default function ServiceDetail() {
 
             {service.express_available && !quote && (
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm">
-                <input type="checkbox" className="mt-1 h-4 w-4 accent-[#1F4A37]" checked={express} onChange={(e) => setExpress(e.target.checked)} />
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-[#07864A]" checked={express} onChange={(e) => setExpress(e.target.checked)} />
                 <span>
                   <span className="font-semibold">Express</span>
                   <span className="block text-xs text-slate-500">+{formatXaf(service.express_fee_xaf)} · {processingLabel(service, lang, true)}</span>

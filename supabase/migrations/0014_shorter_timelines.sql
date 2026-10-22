@@ -11,7 +11,6 @@
 -- timelines edited in Admin → Services & tarifs are kept.
 -- Requires 0013. Safe to run more than once.
 -- ============================================================
-
 alter table public.services
   add column if not exists body_delay_fr text,
   add column if not exists body_delay_en text;
