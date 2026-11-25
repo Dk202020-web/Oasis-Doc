@@ -1,6 +1,6 @@
 import { text } from '../context/LangContext'
 
-// Mirror of public.price_service_line() (0010_pricing_engine.sql) for live
+// Mirror of public.price_service_line() (0016_cameroon_equivalence_tariffs.sql) for live
 // display. The database recomputes every price at checkout: this is never
 // trusted for billing.
 
@@ -44,6 +44,9 @@ export function priceServiceLine(service, quantity = 1, express = false) {
   const withExpress = Boolean(express) && Boolean(service.express_available)
   const lines = [{ key: 'service', label_fr: 'Frais de service', label_en: 'Service fee', amount: num(service.price_xaf) }]
 
+  if (num(service.commission_xaf) > 0) {
+    lines.push({ key: 'commission', label_fr: 'Commission', label_en: 'Commission', amount: num(service.commission_xaf) })
+  }
   if (num(service.official_fees_xaf) > 0) {
     lines.push({ key: 'official', label_fr: 'Frais officiels (timbres, droits)', label_en: 'Official fees (stamps, duties)', amount: num(service.official_fees_xaf) })
   }
@@ -102,12 +105,17 @@ export function withSurcharges(price, surcharge) {
 // "From" price shown on catalogue cards.
 export function startingPrice(service) {
   if (isQuoteService(service)) return null
-  return num(service.price_xaf) + num(service.official_fees_xaf)
+  return num(service.price_xaf) + num(service.commission_xaf) + num(service.official_fees_xaf)
 }
 
 export function startingPriceLabel(service, lang) {
   const price = startingPrice(service)
   if (price === null) return text(lang, 'Sur devis', 'On quote')
+  // With a fixed commission the first unit costs more than the next ones, so
+  // "X / document" would misstate the price.
+  if (isPerUnit(service) && num(service.commission_xaf) > 0) {
+    return text(lang, `Dès ${formatXaf(price)}`, `From ${formatXaf(price)}`)
+  }
   return isPerUnit(service)
     ? text(lang, `${formatXaf(price)} / ${service.unit_label_fr || 'unité'}`, `${formatXaf(price)} / ${service.unit_label_en || 'unit'}`)
     : formatXaf(price)

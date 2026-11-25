@@ -329,6 +329,7 @@ function serviceDraft(service, sectionId, nextSort) {
     requires_presence: Boolean(service?.requires_presence),
     pricing_mode: service?.pricing_mode || 'fixed',
     price_xaf: str(service?.price_xaf ?? 0),
+    commission_xaf: str(service?.commission_xaf ?? 0),
     official_fees_xaf: str(service?.official_fees_xaf ?? 0),
     unit_label_fr: str(service?.unit_label_fr),
     unit_label_en: str(service?.unit_label_en),
@@ -367,6 +368,7 @@ function servicePayload(draft) {
     requires_presence: draft.requires_presence,
     pricing_mode: draft.pricing_mode,
     price_xaf: draft.pricing_mode === 'quote' ? 0 : toNum(draft.price_xaf),
+    commission_xaf: draft.pricing_mode === 'quote' ? 0 : toNum(draft.commission_xaf),
     official_fees_xaf: draft.pricing_mode === 'quote' ? 0 : toNum(draft.official_fees_xaf),
     unit_label_fr: perUnit ? draft.unit_label_fr.trim() || null : null,
     unit_label_en: perUnit ? draft.unit_label_en.trim() || null : null,
@@ -389,13 +391,13 @@ function servicePayload(draft) {
 function validateService(payload, lang) {
   if (!payload.name_fr || !payload.name_en) return text(lang, 'Noms FR et EN obligatoires.', 'French and English names are required.')
   if (!payload.section_id) return text(lang, 'Choisissez une section.', 'Choose a section.')
-  const amounts = [payload.price_xaf, payload.official_fees_xaf, payload.unit_price_xaf, payload.unit_official_fees_xaf, payload.express_fee_xaf]
+  const amounts = [payload.price_xaf, payload.commission_xaf, payload.official_fees_xaf, payload.unit_price_xaf, payload.unit_official_fees_xaf, payload.express_fee_xaf]
   if (amounts.some((n) => n < 0)) return text(lang, 'Les montants ne peuvent pas être négatifs.', 'Amounts cannot be negative.')
   if (payload.pricing_mode === 'per_unit' && !payload.unit_label_fr) return text(lang, 'Indiquez l’unité (ex. : page, copie, document).', 'Enter the unit (e.g. page, copy, document).')
   if (payload.processing_days_min != null && payload.processing_days_max != null && payload.processing_days_max < payload.processing_days_min) {
     return text(lang, 'Le délai maximum doit être supérieur au minimum.', 'The maximum timeline must be greater than the minimum.')
   }
-  if (payload.is_active && payload.pricing_mode !== 'quote' && payload.price_xaf + payload.official_fees_xaf <= 0) {
+  if (payload.is_active && payload.pricing_mode !== 'quote' && payload.price_xaf + payload.commission_xaf + payload.official_fees_xaf <= 0) {
     return text(lang, 'Un service actif à prix fixe doit avoir un prix. Utilisez « Sur devis » sinon.', 'An active fixed-price service needs a price. Use “On quote” otherwise.')
   }
   return ''
@@ -550,8 +552,9 @@ function ServiceEditor({ service, sectionId, sections, allServices, nextSort, on
                 </Field>
 
                 {draft.pricing_mode !== 'quote' && (
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:grid-cols-3">
                     <Field label={text(lang, 'Frais de service (FCFA)', 'Service fee (FCFA)')} hint={text(lang, 'Votre rémunération.', 'Your fee.')}><NumberInput min="0" value={draft.price_xaf} onChange={(v) => set('price_xaf', v)} /></Field>
+                    <Field label={text(lang, 'Commission (FCFA)', 'Commission (FCFA)')} hint={text(lang, 'Montant fixe par dossier, affiché à part.', 'Fixed amount per file, shown separately.')}><NumberInput min="0" value={draft.commission_xaf} onChange={(v) => set('commission_xaf', v)} /></Field>
                     <Field label={text(lang, 'Frais officiels (FCFA)', 'Official fees (FCFA)')} hint={text(lang, 'Timbres, vignettes, droits reversés.', 'Stamps, vignettes, duties paid on.')}><NumberInput min="0" value={draft.official_fees_xaf} onChange={(v) => set('official_fees_xaf', v)} /></Field>
                   </div>
                 )}

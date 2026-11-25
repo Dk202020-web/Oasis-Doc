@@ -35,7 +35,7 @@ services are pre-seeded so you can test end-to-end immediately.
    requirement fields, so you have real data to click through.
 4. To enable the diploma-equivalence workflow and its complete localized
    country list, run migrations `0002` through `0006` in filename order.
-5. **Required:** run `0007` through `0015` in order. (If you ever re-run
+5. **Required:** run `0007` through `0016` in order. (If you ever re-run
    one of them, re-run all the following ones too: later migrations
    update the `submit_order()` checkout function.)
    - `0008_security_hardening.sql` locks down roles, deliverable downloads
@@ -64,6 +64,11 @@ services are pre-seeded so you can test end-to-end immediately.
      details.
    - `0015_security_hardening.sql` makes new tracking references
      unguessable and limits public settings reads to WhatsApp contacts.
+   - `0016_cameroon_equivalence_tariffs.sql` loads the agency's equivalence
+     tariffs by Cameroonian institution (all-in price, per-document price
+     or all-in + commission), the BTS diploma retrieval / issuing services
+     and a new "Commission" price line (`services.commission_xaf`, editable
+     in Admin → Services & tarifs).
    - **Skip `supabase/seed.sql`** on a real project: it is superseded by
      `0011`.
 6. **Supabase → Authentication → URL Configuration:** set the Site URL to
