@@ -1,6 +1,11 @@
 import { serve } from 'https://deno.land/std@0.192.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
+// Download links sent by email stop working after 48 hours, so a forwarded
+// email does not expose the documents for long.
+const LINK_TTL_SECONDS = 60 * 60 * 48
+const SITE_URL = (Deno.env.get('SITE_URL') || 'https://oasis-doc.com').replace(/\/$/, '')
+
 // Comma-separated list of origins allowed to call this function, e.g.
 // "https://oasis-doc.pages.dev,http://localhost:5173". Unset = any origin.
 const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') || '')
@@ -93,11 +98,11 @@ serve(async (req) => {
           serviceLines.push(`- ${item.service?.name_fr || item.service?.name_en || 'Service'} (${details})`)
           for (const file of item.order_item_files || []) {
             if (file.kind !== 'source') continue
-            const { data: signed } = await supabase.storage.from('order-source-files').createSignedUrl(file.storage_path, 60 * 60 * 24 * 7, { download: file.file_name || true })
-            if (signed?.signedUrl) serviceLines.push(`  ${file.file_name || 'Document'} (lien valable 7 jours): ${signed.signedUrl}`)
+            const { data: signed } = await supabase.storage.from('order-source-files').createSignedUrl(file.storage_path, LINK_TTL_SECONDS, { download: file.file_name || true })
+            if (signed?.signedUrl) serviceLines.push(`  ${file.file_name || 'Document'} (lien valable 48 h): ${signed.signedUrl}`)
           }
         }
-        await sendEmail(adminEmail, `Nouvelle demande ${order.order_ref}`, `Nouvelle demande reçue.\nRéférence: ${order.order_ref}\nClient: ${order.user?.full_name || ''}\nEmail: ${order.user?.email || ''}\nTéléphone: ${order.user?.phone || '—'}\nLivraison: ${order.delivery_option || 'pickup'}${order.delivery_needs_quote ? ' (tarif à fixer)' : ` (${Number(order.delivery_fee_xaf || 0).toLocaleString('fr-FR')} FCFA)`}${order.delivery_address ? `\nAdresse: ${order.delivery_address}` : ''}\nTotal:${(total + Number(order.delivery_fee_xaf || 0)).toLocaleString('fr-FR')} FCFA\n\nServices et documents:\n${serviceLines.join('\n')}\n\nLes documents sont accessibles via des liens privés valables 7 jours. Connectez-vous au panneau administrateur pour consulter la demande.`)
+        await sendEmail(adminEmail, `Nouvelle demande ${order.order_ref}`, `Nouvelle demande reçue.\nRéférence: ${order.order_ref}\nClient: ${order.user?.full_name || ''}\nEmail: ${order.user?.email || ''}\nTéléphone: ${order.user?.phone || '—'}\nLivraison: ${order.delivery_option || 'pickup'}${order.delivery_needs_quote ? ' (tarif à fixer)' : ` (${Number(order.delivery_fee_xaf || 0).toLocaleString('fr-FR')} FCFA)`}${order.delivery_address ? `\nAdresse: ${order.delivery_address}` : ''}\nTotal : ${(total + Number(order.delivery_fee_xaf || 0)).toLocaleString('fr-FR')} FCFA\n\nServices et documents:\n${serviceLines.join('\n')}\n\nLes liens ci-dessus sont privés et valables 48 h. Après ce délai, ouvrez la demande dans le panneau administrateur : ${SITE_URL}/admin/requests`)
       } catch (sendError) {
         // Release the claim so a later retry can send the email.
         await supabase.from('orders').update({ admin_notified_at: null }).eq('id', orderId)
@@ -118,9 +123,9 @@ serve(async (req) => {
         .sort((a: any, b: any) => String(b.created_at).localeCompare(String(a.created_at)))[0]
       const recipient = item.order?.user?.email
       if (!file || !recipient) return json({ error: 'Deliverable or customer email is missing' }, 400)
-      const { data: signed, error: signedError } = await supabase.storage.from('order-deliverables').createSignedUrl(file.storage_path, 60 * 60 * 24 * 7, { download: file.file_name || true })
+      const { data: signed, error: signedError } = await supabase.storage.from('order-deliverables').createSignedUrl(file.storage_path, LINK_TTL_SECONDS, { download: file.file_name || true })
       if (signedError || !signed?.signedUrl) throw signedError || new Error('Could not create secure download link')
-      await sendEmail(recipient, `Votre document est prêt – ${item.order?.order_ref}`, `Bonjour ${item.order?.user?.full_name || ''},\n\nVotre document pour le service ${item.service?.name_fr || item.service?.name_en || ''} est prêt. Téléchargez-le avec ce lien sécurisé (valable 7 jours) :\n${signed.signedUrl}\n\nVous pouvez aussi le retrouver à tout moment dans « Mes commandes ».\n\nRéférence: ${item.order?.order_ref}`)
+      await sendEmail(recipient, `Votre document est prêt – ${item.order?.order_ref}`, `Bonjour ${item.order?.user?.full_name || ''},\n\nVotre document pour le service ${item.service?.name_fr || item.service?.name_en || ''} est prêt. Téléchargez-le avec ce lien sécurisé (valable 48 h) :\n${signed.signedUrl}\n\nVous pouvez aussi le retrouver à tout moment dans « Mes commandes » : ${SITE_URL}/mes-commandes\n\nRéférence: ${item.order?.order_ref}`)
       return json({ ok: true })
     }
 

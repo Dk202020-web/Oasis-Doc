@@ -159,7 +159,7 @@ export default function MyOrders() {
                 <div className="mt-4 flex flex-col gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
                   <span>{text(lang, 'En attente de paiement : envoyez votre preuve sur WhatsApp.', 'Awaiting payment: send your proof on WhatsApp.')}</span>
                   <a
-                    href={buildWhatsAppLink(order.order_ref, primaryContact.number)}
+                    href={buildWhatsAppLink(order.order_ref, primaryContact.number, lang)}
                     target="_blank"
                     rel="noreferrer"
                     className="btn-accent !px-3 !py-1.5 text-sm"

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://oasis-doc.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://oasis-doc.com/equivalence-diplome</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://oasis-doc.com/services</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://oasis-doc.com/services/equivalence-diplome</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oasis-doc.com/services/legalisation</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oasis-doc.com/services/etat-civil</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oasis-doc.com/services/judiciaire</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oasis-doc.com/services/administratif</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oasis-doc.com/services/identite-voyage</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oasis-doc.com/services/traduction</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oasis-doc.com/comment-ca-marche</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://oasis-doc.com/faq</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://oasis-doc.com/contact</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://oasis-doc.com/suivi</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://oasis-doc.com/confidentialite</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://oasis-doc.com/conditions</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+</urlset>

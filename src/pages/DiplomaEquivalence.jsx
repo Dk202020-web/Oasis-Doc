@@ -134,8 +134,10 @@ export default function DiplomaEquivalence() {
     <div className="bg-oasis-bg pb-16">
       <section>
         <img
-          src="/Banner.png"
-          alt="Diploma equivalence banner"
+          src="/Banner.webp"
+          srcSet="/Banner-1280.webp 1280w, /Banner.webp 2560w"
+          sizes="100vw"
+          alt={text(lang, 'Équivalence de diplômes : vos diplômes camerounais, reconnus à l’étranger', 'Diploma equivalence: your Cameroonian diplomas, recognised abroad')}
           width={2560}
           height={960}
           fetchPriority="high"

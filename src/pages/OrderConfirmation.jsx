@@ -109,7 +109,7 @@ export default function OrderConfirmation() {
         </div>
 
         <a
-          href={buildWhatsAppLink(orderRef, primaryContact.number)}
+          href={buildWhatsAppLink(orderRef, primaryContact.number, lang)}
           target="_blank"
           rel="noreferrer"
           className="btn-accent mt-6 w-full"

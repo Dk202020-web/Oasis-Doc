@@ -22,10 +22,8 @@ export function LangProvider({ children }) {
   }
 
   useEffect(() => {
+    // Page title and description are set per page by components/PageMeta.jsx
     document.documentElement.lang = lang
-    document.title = lang === 'en'
-      ? 'Oasis-Doc | Official document services'
-      : 'Oasis-Doc | Services de documents officiels'
     try {
       window.localStorage.setItem('oasis_lang', lang)
     } catch {

@@ -105,7 +105,11 @@ in the dashboard — no more manual DB edits needed for that.
    ```
    VITE_SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
    VITE_SUPABASE_ANON_KEY=YOUR-ANON-PUBLIC-KEY
+   VITE_SITE_URL=https://oasis-doc.com
    ```
+   `VITE_SITE_URL` is the public address used for page links shared on
+   WhatsApp/Facebook and for Google. If the domain changes, also update
+   `index.html`, `public/robots.txt` and `public/sitemap.xml`.
 
 ## 5. Run it locally
 
@@ -123,9 +127,22 @@ Open the URL it prints (usually http://localhost:5173).
 3. Build settings:
    - Build command: `npm run build`
    - Output directory: `dist`
-4. Add the same two environment variables (`VITE_SUPABASE_URL`,
-   `VITE_SUPABASE_ANON_KEY`) in the Cloudflare Pages project settings.
+4. Add the same environment variables (`VITE_SUPABASE_URL`,
+   `VITE_SUPABASE_ANON_KEY`, `VITE_SITE_URL`) in the Cloudflare Pages
+   project settings.
 5. Deploy.
+
+### Custom domain (oasis-doc.com)
+
+1. Cloudflare Pages → the project → **Custom domains** → add
+   `oasis-doc.com`, then `www.oasis-doc.com`.
+2. Supabase → Authentication → URL Configuration: Site URL
+   `https://oasis-doc.com`, and add `https://oasis-doc.com/connexion` and
+   `https://oasis-doc.com/reinitialiser-mot-de-passe` to the redirect URLs.
+3. Supabase Edge Function secrets: `ALLOWED_ORIGINS=https://oasis-doc.com,https://www.oasis-doc.com`
+   and `SITE_URL=https://oasis-doc.com`.
+4. `public/_headers` already tells Google not to index the old
+   `oasis-doc.pages.dev` address.
 
 ---
 
@@ -162,10 +179,12 @@ Open the URL it prints (usually http://localhost:5173).
   address in Resend). The Supabase project provides `SUPABASE_URL`,
   `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions.
 - Optional secret `ALLOWED_ORIGINS` (comma-separated, e.g.
-  `https://oasis-doc.pages.dev,http://localhost:5173`) restricts which
+  `https://oasis-doc.com,http://localhost:5173`) restricts which
   sites may call the function. Each new order emails the admin only once.
 - New orders email the admin; when an admin uploads a deliverable, the
-  customer receives a private download link that expires after seven days.
+  customer receives a private download link that expires after 48 hours.
+  Optional secret `SITE_URL` (default `https://oasis-doc.com`) is used for
+  the links back to the site in those emails.
 - WhatsApp remains a click-to-open hand-off. Automatic WhatsApp delivery
   requires a WhatsApp Business API provider and approved business setup.
 

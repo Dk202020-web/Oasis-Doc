@@ -1,8 +1,9 @@
 {
   "name": "Oasis-Doc",
   "short_name": "Oasis-Doc",
-  "description": "Traitement de vos documents",
+  "description": "Équivalence de diplômes, légalisation, obtention d'actes et traduction certifiée.",
   "start_url": "/",
+  "lang": "fr",
   "display": "standalone",
   "background_color": "#F7F9F7",
   "theme_color": "#07864A",

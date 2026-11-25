@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang, text } from '../context/LangContext'
-import { DEFAULT_CONTACTS, buildWhatsAppLink, fetchWhatsAppContacts, getPrimaryContact } from '../lib/whatsapp'
+import { DEFAULT_CONTACTS, buildWhatsAppLink, fetchWhatsAppContacts, formatPhone } from '../lib/whatsapp'
 import BrandLogo from './BrandLogo'
 
 export default function Footer() {
@@ -20,7 +20,6 @@ export default function Footer() {
     }
   }, [])
 
-  const primaryContact = getPrimaryContact(contacts)
 
   return (
     <footer className="mt-16 bg-gradient-to-r from-oasis-green-dark via-oasis-green to-oasis-green text-white">
@@ -65,12 +64,12 @@ export default function Footer() {
               {contacts.map((contact) => (
                 <a
                   key={`${contact.label}-${contact.number}`}
-                  href={buildWhatsAppLink('N/A', contact.number)}
+                  href={buildWhatsAppLink(null, contact.number, lang)}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-oasis-green-dark transition hover:bg-oasis-cream"
                 >
-                  {contact.label || text(lang, 'Contactez-nous', 'Contact us')}
+                  {contact.label || 'WhatsApp'} · {formatPhone(contact.number)}
                 </a>
               ))}
             </div>
