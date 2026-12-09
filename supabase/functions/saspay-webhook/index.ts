@@ -86,6 +86,9 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', {
     headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type,x-webhook-signature,x-webhook-timestamp,x-webhook-event', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
   })
+  // Dashboard URL checks use GET/HEAD; these requests never process a payment.
+  if (req.method === 'GET') return json({ ok: true })
+  if (req.method === 'HEAD') return new Response(null, { status: 200 })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
 
   const rawBody = await req.text()
