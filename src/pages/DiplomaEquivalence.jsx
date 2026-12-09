@@ -5,6 +5,7 @@ import { useLang, text } from '../context/LangContext'
 import ServiceCard from '../components/ServiceCard'
 import PageLoader from '../components/PageLoader'
 import { EQUIVALENCE_DESTINATIONS } from '../components/EquivalenceSpotlight'
+import { CAD_TO_XAF, cadToXaf, formatXaf } from '../lib/pricing'
 
 // Guided entry point for diploma recognition: pick a destination, see the
 // right official body in one line, then order the matching services
@@ -81,6 +82,7 @@ export default function DiplomaEquivalence() {
   })
   const [tariffs, setTariffs] = useState([])
   const [query, setQuery] = useState('')
+  const [cadAmount, setCadAmount] = useState('')
 
   useEffect(() => {
     const id = hash.replace('#', '')
@@ -180,6 +182,13 @@ export default function DiplomaEquivalence() {
           <div className="mt-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200/80" role="tabpanel">
             <p className="font-semibold text-slate-900">{summary}</p>
             <p className="mt-1 text-sm text-slate-500">{detail}</p>
+            {destination === 'canada' && (
+              <div className="mt-4 max-w-md rounded-xl bg-slate-50 p-4">
+                <label className="label" htmlFor="cad-converter">{text(lang, 'Convertisseur CAD → FCFA', 'CAD → FCFA converter')}</label>
+                <input id="cad-converter" className="input" type="number" min="0" inputMode="decimal" value={cadAmount} onChange={(event) => setCadAmount(event.target.value)} />
+                <p className="mt-2 text-sm font-semibold text-slate-700" aria-live="polite">{cadAmount === '' ? text(lang, `Taux : 1 CAD = ${CAD_TO_XAF} FCFA`, `Rate: 1 CAD = ${CAD_TO_XAF} FCFA`) : formatXaf(cadToXaf(cadAmount))}</p>
+              </div>
+            )}
             {destination === 'diplomes-camerounais' ? (
               <div className="mt-4">
                 <input

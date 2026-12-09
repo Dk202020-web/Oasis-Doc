@@ -2,11 +2,11 @@ import { supabase } from '../supabaseClient'
 
 // The primary fallback contact used by the app when the admin has not
 // configured a live value in the settings table.
-export const DEFAULT_WHATSAPP_NUMBER = '+237690409736'
+export const DEFAULT_WHATSAPP_NUMBER = '+237678117309'
 
 export const DEFAULT_CONTACTS = [
   { label: 'WhatsApp', number: DEFAULT_WHATSAPP_NUMBER },
-  { label: 'WhatsApp', number: '+237670569157' }
+  { label: 'WhatsApp', number: '+237698934244' }
 ]
 
 let contactsPromise = null

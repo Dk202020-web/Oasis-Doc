@@ -165,7 +165,7 @@ Open the URL it prints (usually http://localhost:5173).
 ## WhatsApp payment hand-off
 
 - The number customers send payment screenshots to is
-  **+237690409736** by default, stored in the `settings` table
+  **+237678117309** by default, stored in the `settings` table
   (`key = 'whatsapp_number'`).
 - It's shown on the order confirmation screen right after checkout,
   on the "Comment ça marche" page (step 2), and on the Contact page.

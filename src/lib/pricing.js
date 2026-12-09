@@ -6,6 +6,20 @@ import { text } from '../context/LangContext'
 
 const num = (value) => Number(value) || 0
 
+// Owner's CAD conversion rate; change this constant when the rate changes.
+export const CAD_TO_XAF = 450
+
+export function cadToXaf(cad) {
+  return Math.round(num(cad) * CAD_TO_XAF)
+}
+
+export function formatCadWithXaf(cadMin, cadMax) {
+  const cad = (value) => Math.round(num(value)).toLocaleString('en-CA')
+  const xaf = (value) => cadToXaf(value).toLocaleString('fr-FR')
+  const range = (min, max, format) => max == null ? format(min) : `${format(min)}–${format(max)}`
+  return `${range(cadMin, cadMax, cad)} CAD (≈ ${range(cadMin, cadMax, xaf)} FCFA)`
+}
+
 export function formatXaf(amount) {
   return `${Math.round(num(amount)).toLocaleString('fr-FR')} FCFA`
 }
@@ -115,6 +129,9 @@ export function startingPriceLabel(service, lang) {
   // "X / document" would misstate the price.
   if (isPerUnit(service) && num(service.commission_xaf) > 0) {
     return text(lang, `Dès ${formatXaf(price)}`, `From ${formatXaf(price)}`)
+  }
+  if (isPerUnit(service) && num(service.max_units) > 1) {
+    return text(lang, `À partir de ${formatXaf(price)} / ${service.unit_label_fr || 'unité'}`, `From ${formatXaf(price)} / ${service.unit_label_en || 'unit'}`)
   }
   return isPerUnit(service)
     ? text(lang, `${formatXaf(price)} / ${service.unit_label_fr || 'unité'}`, `${formatXaf(price)} / ${service.unit_label_en || 'unit'}`)
