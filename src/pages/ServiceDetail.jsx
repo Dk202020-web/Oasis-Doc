@@ -22,6 +22,7 @@ import {
   unitLabel
 } from '../lib/pricing'
 import { firstSentence, hasMore } from '../lib/text'
+import { getVisibleRequirements } from '../lib/requirementVisibility'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -108,7 +109,11 @@ export default function ServiceDetail() {
     return () => { active = false }
   }, [id])
 
-  const surcharge = useMemo(() => optionSurcharges(requirements, values), [requirements, values])
+  const visibleRequirements = useMemo(() => getVisibleRequirements(requirements, values), [requirements, values])
+  const surcharge = useMemo(() => optionSurcharges(visibleRequirements, values), [visibleRequirements, values])
+  const formValues = useMemo(() => Object.fromEntries(visibleRequirements.map((req) => [req.id, values[req.id]]).filter(([, value]) => value !== undefined)), [visibleRequirements, values])
+  const hasAccountValue = requirements.find((req) => req.key === 'has_account')
+  const hasAccount = hasAccountValue ? values[hasAccountValue.id] : undefined
   const price = useMemo(() => withSurcharges(priceServiceLine(service, quantity, express), surcharge), [service, quantity, express, surcharge])
 
   // The value of the form's "purpose" field drives add-on recommendations.
@@ -143,7 +148,7 @@ export default function ServiceDetail() {
 
   // Flags every missing required field at once and scrolls to the first.
   function validate() {
-    const missing = requirements.filter((req) => req.is_required && isEmpty(values[req.id]))
+    const missing = visibleRequirements.filter((req) => (req.is_required || (req.key === 'account_reference' && hasAccount === 'yes')) && isEmpty(values[req.id]))
     setInvalidIds(missing.map((req) => req.id))
     if (missing.length > 0) {
       const first = pick(missing[0], 'label', lang)
@@ -171,7 +176,7 @@ export default function ServiceDetail() {
     if (!service) return
     if (!requireAuth()) return
     if (!validate()) return
-    addItem(service, values, {
+    addItem(service, formValues, {
       quantity: price.quantity,
       express: price.express,
       surcharge,
@@ -284,13 +289,14 @@ export default function ServiceDetail() {
 
             <h2 className="mb-4 border-b border-slate-100 pb-3 text-lg font-bold text-slate-900">{text(lang, 'À fournir', 'Required')}</h2>
             <div className="space-y-3">
-              {requirements.map((req) => (
+              {visibleRequirements.map((req) => (
                 <RequirementField
                   key={req.id}
                   requirement={req}
                   value={values[req.id]}
                   onChange={(v) => setValue(req.id, v)}
                   invalid={invalidIds.includes(req.id)}
+                  required={req.is_required || (req.key === 'account_reference' && hasAccount === 'yes')}
                 />
               ))}
               {requirements.length === 0 && (

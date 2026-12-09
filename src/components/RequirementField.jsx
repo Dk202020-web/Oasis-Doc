@@ -26,12 +26,15 @@ export function optionLabel(requirement, value, lang) {
   return lang === 'en' ? option.label_en || option.label_fr : option.label_fr || option.label_en
 }
 
-export default function RequirementField({ requirement, value, onChange, invalid = false }) {
+export default function RequirementField({ requirement, value, onChange, invalid = false, required = requirement.is_required }) {
   const { lang } = useLang()
   const inputId = useId()
   const [fileError, setFileError] = useState('')
   const label = pick(requirement, 'label', lang)
-  const help = requirementHelp(requirement, lang)
+  const baseHelp = requirementHelp(requirement, lang)
+  const help = requirement.key === 'create_account_for_me' && value === 'yes'
+    ? text(lang, 'Parfait : nous créons votre compte pour vous et vous informons de chaque étape.', 'Great: we will create your account and keep you informed at every step.')
+    : baseHelp
 
   function handleFiles(e) {
     const picked = Array.from(e.target.files || [])
@@ -158,9 +161,9 @@ export default function RequirementField({ requirement, value, onChange, invalid
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <label className="label !mb-0 !font-semibold !text-slate-800" htmlFor={inputId}>
           {label}
-          {requirement.is_required && <span className="text-red-500"> *</span>}
+          {required && <span className="text-red-500"> *</span>}
         </label>
-        {!requirement.is_required && (
+        {!required && (
           <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
             {text(lang, 'Facultatif', 'Optional')}
           </span>

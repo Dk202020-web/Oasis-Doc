@@ -90,3 +90,46 @@ where target.slug = 'evaluation-australie'
     select 1 from public.service_requirements existing
     where existing.service_id = target.id and existing.key = source.key
   );
+
+-- Conditional account questions for the two IRCC ECA services.
+alter table public.service_requirements add column if not exists show_if jsonb;
+
+update public.service_requirements r
+set show_if = '{"key":"has_account","equals":"never"}'::jsonb
+from public.services s
+where r.service_id = s.id and s.slug in ('eca-wes-canada', 'eca-autres-organismes')
+  and r.key = 'reference' and r.show_if is null;
+
+insert into public.service_requirements (
+  service_id, key, type, label_fr, label_en, help_text, help_text_en,
+  is_required, options, sort_order, show_if
+)
+select s.id, f.key, f.type, f.label_fr, f.label_en, f.help_fr, f.help_en,
+  false, f.options, f.sort_order, f.show_if
+from public.services s
+cross join (values
+  ('has_account', 'select', 'Avez-vous déjà créé votre compte (WES / IRCC) ?', 'Have you already created your account (WES / IRCC)?', null::text, null::text,
+    '[{"value":"yes","label_fr":"Oui","label_en":"Yes"},{"value":"no","label_fr":"Non","label_en":"No"}]'::jsonb, 0, null::jsonb),
+  ('create_account_for_me', 'select', 'Souhaitez-vous que nous créions votre compte ?', 'Do you want us to create your account for you?', null::text, null::text,
+    '[{"value":"yes","label_fr":"Oui","label_en":"Yes"},{"value":"no","label_fr":"Non","label_en":"No"}]'::jsonb, 1, '{"key":"has_account","equals":"no"}'::jsonb),
+  ('can_share_access', 'select', 'Pouvez-vous nous fournir les accès ?', 'Can you give us access?', 'Ne nous envoyez jamais votre mot de passe dans ce formulaire. Notre équipe vous indiquera comment partager l’accès de façon sécurisée.', 'Never send your password in this form. Our team will explain how to share access securely.',
+    '[{"value":"yes","label_fr":"Oui","label_en":"Yes"},{"value":"no","label_fr":"Non","label_en":"No"}]'::jsonb, 2, '{"key":"has_account","equals":"yes"}'::jsonb),
+  ('account_reference', 'short_text', 'Numéro de référence de votre compte / dossier', 'Your account / file reference number', null::text, null::text,
+    null::jsonb, 3, '{"key":"has_account","equals":"yes"}'::jsonb)
+) as f(key, type, label_fr, label_en, help_fr, help_en, options, sort_order, show_if)
+where s.slug in ('eca-wes-canada', 'eca-autres-organismes')
+  and not exists (
+    select 1 from public.service_requirements existing
+    where existing.service_id = s.id and existing.key = f.key
+  );
+
+update public.service_requirements r
+set is_required = false, sort_order = f.sort_order, show_if = f.show_if
+from public.services s
+join (values
+  ('has_account', 0, null::jsonb),
+  ('create_account_for_me', 1, '{"key":"has_account","equals":"no"}'::jsonb),
+  ('can_share_access', 2, '{"key":"has_account","equals":"yes"}'::jsonb),
+  ('account_reference', 3, '{"key":"has_account","equals":"yes"}'::jsonb)
+) as f(key, sort_order, show_if) on true
+where r.service_id = s.id and s.slug in ('eca-wes-canada', 'eca-autres-organismes') and r.key = f.key;
