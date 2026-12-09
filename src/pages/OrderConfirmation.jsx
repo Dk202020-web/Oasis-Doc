@@ -69,7 +69,7 @@ export default function OrderConfirmation() {
         setPaymentStatus('timedout')
         return
       }
-      const { data, error } = await supabase.functions.invoke('payment-status', { body: { attempt_id: attemptId } })
+      const { data, error } = await supabase.functions.invoke('smart-endpoint', { body: { attempt_id: attemptId } })
       if (!active) return
       if (!error && data) {
         if (data.status === 'SUCCESS') {
@@ -96,7 +96,7 @@ export default function OrderConfirmation() {
     setStartingPayment(true)
     setPaymentError('')
     try {
-      const { data, error } = await supabase.functions.invoke('create-payment', {
+      const { data, error } = await supabase.functions.invoke('super-service', {
         body: { order_id: orderId, network, phone: phone.trim() }
       })
       if (error || !data?.attempt_id) throw error || new Error('Payment could not start')
