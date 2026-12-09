@@ -117,10 +117,10 @@ export default function ServiceDetail() {
   const stepAssignment = useMemo(() => {
     const configured = requirements.map((req) => Number(req.form_step) || 1)
     const hasConfiguredSteps = new Set(configured).size > 1
-    if (hasConfiguredSteps || requirements.length < 6) {
+    if (hasConfiguredSteps || requirements.length < 3) {
       return Object.fromEntries(requirements.map((req, index) => [req.id, configured[index]]))
     }
-    // Long legacy forms have no configured sections; divide their ordered fields into thirds.
+    // Unconfigured multi-field forms are divided into three sections automatically.
     return Object.fromEntries(requirements.map((req, index) => [req.id, Math.floor(index * 3 / requirements.length) + 1]))
   }, [requirements])
   const stepNumbers = useMemo(() => [...new Set(Object.values(stepAssignment))].sort((a, b) => a - b), [stepAssignment])
