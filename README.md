@@ -69,6 +69,9 @@ services are pre-seeded so you can test end-to-end immediately.
      or all-in + commission), the BTS diploma retrieval / issuing services
      and a new "Commission" price line (`services.commission_xaf`, editable
      in Admin → Services & tarifs).
+   - `0019_ircc_owner_updates.sql` updates IRCC equivalence pricing and
+     forms, adds Australia, and updates the WhatsApp contacts. Migrations
+     `0017` and `0018` are reserved for security and payments.
    - **Skip `supabase/seed.sql`** on a real project: it is superseded by
      `0011`.
 6. **Supabase → Authentication → URL Configuration:** set the Site URL to

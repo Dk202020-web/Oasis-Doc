@@ -18,8 +18,8 @@ const GUIDES = {
   },
   canada: {
     services: ['eca-wes-canada', 'eca-autres-organismes', 'reconnaissance-professionnelle-canada'],
-    fr: ['Immigration : évaluation EDE (WES, ICAS, IQAS, CES, ICES).', 'Les relevés partent souvent sous pli scellé de l’université. Professions réglementées : ordre professionnel.'],
-    en: ['Immigration: ECA (WES, ICAS, IQAS, CES, ICES).', 'Transcripts often go sealed from the university. Regulated professions: professional regulator.']
+    fr: ['Évaluation des diplômes pour l’immigration canadienne (IRCC) avec WES, ICAS, IQAS, CES ou ICES.', 'Nous préparons et suivons votre dossier. Pour une profession réglementée, consultez le service de reconnaissance professionnelle.'],
+    en: ['Diploma assessment for Canadian immigration (IRCC) through WES, ICAS, IQAS, CES or ICES.', 'We prepare and follow your file. For a regulated profession, see the professional recognition service.']
   },
   australie: {
     services: ['evaluation-australie'],

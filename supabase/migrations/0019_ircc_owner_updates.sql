@@ -25,6 +25,7 @@ update public.services
 set external_fees_note_fr = 'Frais WES : environ 220 à 250 CAD (≈ 99 000 à 112 500 FCFA, taux 1 CAD = 450 FCFA), payés directement à WES.',
     external_fees_note_en = 'WES fees: about 220–250 CAD (≈ 99,000–112,500 FCFA at 1 CAD = 450 FCFA), paid directly to WES.'
 where slug = 'eca-wes-canada'
+  and name_en = 'Educational Credential Assessment (ECA) — WES Canada'
   and external_fees_note_fr = 'Frais WES (environ 220–250 CAD + envoi) payés directement à WES par carte bancaire.'
   and external_fees_note_en = 'WES fees (about CAD 220–250 + shipping) paid directly to WES by bank card.';
 
@@ -160,3 +161,40 @@ where r.service_id = s.id
     when s.slug = 'evaluation-australie' and r.key in ('diplomas', 'transcripts', 'passport', 'name_change', 'notes') then 3
     else 1
   end;
+
+-- Keep IRCC service copy general while preserving provider names and pricing fields.
+update public.services
+set name_fr = 'Évaluation des diplômes pour l’immigration canadienne (IRCC)',
+    name_en = 'Diploma assessment for Canadian immigration (IRCC) — WES',
+    description_fr = 'Évaluation des diplômes pour les démarches d’immigration canadienne auprès de WES, organisme désigné par IRCC.',
+    description_en = 'Diploma assessment for Canadian immigration through WES, an organisation designated by IRCC.'
+where slug = 'eca-wes-canada'
+  and name_fr = 'Évaluation des diplômes (EDE / ECA) — WES Canada'
+  and name_en = 'Educational Credential Assessment (ECA) — WES Canada'
+  and description_fr = 'Pour Entrée express et les programmes d’immigration d’IRCC. Ouverture et suivi du dossier WES, préparation des pièces et coordination de l’envoi des relevés par votre établissement.'
+  and description_en = 'For Express Entry and IRCC immigration programmes. We open and follow your WES file, prepare the documents and coordinate the transcripts sent by your institution.';
+
+update public.services
+set description_fr = 'Évaluation des diplômes pour les démarches d’immigration canadienne auprès de l’organisme désigné de votre choix : ICAS, IQAS, CES ou ICES.',
+    description_en = 'Diploma assessment for Canadian immigration through your selected designated organisation: ICAS, IQAS, CES or ICES.'
+where slug = 'eca-autres-organismes'
+  and description_fr = 'Même démarche qu’avec WES, auprès de l’organisme de votre choix ou exigé par votre province.'
+  and description_en = 'Same process as with WES, with the body of your choice or the one required by your province.';
+
+update public.service_requirements r
+set help_text = 'Certaines situations nécessitent une vérification supplémentaire.',
+    help_text_en = 'Some situations require additional review.'
+from public.services s
+where r.service_id = s.id and s.slug in ('eca-wes-canada', 'eca-autres-organismes')
+  and r.key = 'institution_status'
+  and r.help_text = 'Un établissement fermé, renommé, étranger ou difficile à identifier demande une vérification supplémentaire.'
+  and r.help_text_en = 'A closed, renamed, foreign or hard-to-identify institution requires extra verification.';
+
+update public.service_requirements r
+set help_text = 'Indiquez le système correspondant à votre parcours.',
+    help_text_en = 'Select the system that matches your studies.'
+from public.services s
+where r.service_id = s.id and s.slug in ('eca-wes-canada', 'eca-autres-organismes')
+  and r.key = 'academic_system'
+  and r.help_text = 'LMD : Licence-Master-Doctorat (depuis 2007). Ancien système : DEUG, Licence, Maîtrise, DEA…'
+  and r.help_text_en = 'LMD: Bachelor-Master-Doctorate (since 2007). Former system: DEUG, Licence, Maîtrise, DEA…';

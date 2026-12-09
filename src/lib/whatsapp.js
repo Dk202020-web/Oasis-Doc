@@ -105,7 +105,7 @@ export async function fetchWhatsAppContacts() {
   return contactsPromise
 }
 
-// Pretty print a Cameroon number: +237 690 409 736
+// Pretty print a Cameroon number: +237 678 117 309
 export function formatPhone(number) {
   const digits = String(number || '').replace(/[^\d]/g, '')
   if (digits.length === 12 && digits.startsWith('237')) {

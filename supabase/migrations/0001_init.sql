@@ -167,7 +167,7 @@ create table if not exists public.settings (
   value text
 );
 insert into public.settings (key, value)
-  values ('whatsapp_number', '+237690409736')
+  values ('whatsapp_number', '+237678117309')
   on conflict (key) do nothing;
 
 create or replace function public.lookup_order_tracking(p_order_ref text)

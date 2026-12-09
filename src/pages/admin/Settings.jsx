@@ -131,10 +131,10 @@ export default function Settings() {
             className="input min-h-[140px]"
             value={contactText}
             onChange={(e) => setContactText(e.target.value)}
-            placeholder="Support|+237690409736"
+            placeholder="Support|+237678117309"
           />
           <p className="mt-1 text-xs text-slate-500">
-            Format attendu : Libellé | numéro. Exemple : Support|+237690409736
+            Format attendu : Libellé | numéro. Exemple : Support|+237678117309
           </p>
         </div>
         {errorMessage && <p className="text-sm text-red-600">{errorMessage}</p>}
