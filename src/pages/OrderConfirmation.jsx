@@ -97,9 +97,20 @@ export default function OrderConfirmation() {
     setStartingPayment(true)
     setPaymentError('')
     try {
-      const { data, error } = await supabase.functions.invoke('super-service', {
+      const paymentRequest = {
         body: { order_id: orderId, network, phone: phone.trim() }
-      })
+      }
+      let result = await supabase.functions.invoke('super-service', paymentRequest)
+      // A backgrounded browser can keep an expired access token even though
+      // the refresh token is still valid. The payment function checks the
+      // session before creating an attempt or contacting SasPay, so retrying
+      // once after a 401 cannot duplicate a provider transaction.
+      if (result.error?.context?.status === 401 || result.error?.status === 401) {
+        const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession()
+        if (refreshError || !refreshed.session) throw new Error('SESSION_REFRESH_REQUIRED')
+        result = await supabase.functions.invoke('super-service', paymentRequest)
+      }
+      const { data, error } = result
       if (error || !data?.attempt_id) throw error || new Error('Payment could not start')
       setAttemptId(data.attempt_id)
       if (data.checkout_url) {
@@ -118,6 +129,10 @@ export default function OrderConfirmation() {
           const body = await error.context.clone().json()
           if (typeof body?.error === 'string') detail = body.error
         } catch { /* non-JSON response */ }
+      }
+      if (error?.message === 'SESSION_REFRESH_REQUIRED') {
+        setPaymentError(text(lang, 'Votre session a expire. Reconnectez-vous puis reessayez le paiement.', 'Your session expired. Sign in again, then retry payment.'))
+        return
       }
       console.error('[payment] Could not start payment', { status, detail: detail || undefined })
       setPaymentError(detail

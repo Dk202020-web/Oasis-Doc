@@ -8,6 +8,7 @@ const cors = {
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { ...cors, 'Content-Type': 'application/json' }
 })
+const SASPAY_MIN_AMOUNT_XAF = 200
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -51,6 +52,9 @@ Deno.serve(async (req) => {
     if (items.some((item) => item.payment_status === 'paid')) return json({ error: 'Order is already paid' }, 409)
     const amount = items.reduce((sum, item) => sum + Number(item.price_at_order || 0), 0) + Number(order.delivery_fee_xaf || 0)
     if (!Number.isSafeInteger(amount) || amount <= 0) return json({ error: 'Order amount is invalid' }, 409)
+    if (amount < SASPAY_MIN_AMOUNT_XAF) {
+      return json({ error: `SasPay minimum payment amount is ${SASPAY_MIN_AMOUNT_XAF} XAF` }, 400)
+    }
 
     const { data: profile } = await admin.from('users').select('full_name,email').eq('id', authData.user.id).maybeSingle()
     const email = profile?.email || authData.user.email || ''
@@ -98,12 +102,44 @@ Deno.serve(async (req) => {
     const body = await response.json().catch(() => ({}))
     const payment = body?.data ?? body
     if (!response.ok || typeof payment?.id !== 'string' || !payment.id) {
-      console.error(`[create-payment] SasPay rejected request (${response.status})`)
+      const providerPayloads = [body, body?.data, body?.error]
+        .filter((value) => value && typeof value === 'object' && !Array.isArray(value))
+      const providerCode = providerPayloads
+        .flatMap((payload) => [payload.code, payload.error_code, payload.error])
+        .find((value) => typeof value === 'string' && value.length > 0)
+      const validationDetails = providerPayloads.flatMap((payload) => {
+        const errors = payload.errors ?? (typeof payload.error === 'object' ? payload.error : null)
+        if (!errors || typeof errors !== 'object' || Array.isArray(errors)) return []
+        return Object.entries(errors).map(([field, messages]) => {
+          const detail = Array.isArray(messages) ? messages.map(String).join(', ') : String(messages)
+          return `${field}: ${detail}`
+        })
+      })
+      const providerMessage = [
+        ...providerPayloads.flatMap((payload) => [payload.message, payload.detail]),
+        ...validationDetails
+      ]
+        .find((value) => typeof value === 'string' && value.length > 0)
+      const redact = (value: string) => [phone, customer.email, customer.first_name, customer.last_name]
+        .filter((sensitive) => sensitive.length >= 3)
+        .sort((a, b) => b.length - a.length)
+        .reduce((result, sensitive) => result.replaceAll(sensitive, '[redacted]'), value)
+        .replace(/[\r\n\t]+/g, ' ')
+        .slice(0, 180)
+      const diagnostic = [
+        typeof providerCode === 'string' ? redact(providerCode) : '',
+        typeof providerMessage === 'string' ? redact(providerMessage) : ''
+      ].filter(Boolean).join(': ')
+      const responseShape = providerPayloads.map((payload) => Object.keys(payload).join(',')).filter(Boolean).join(' / ')
+      const failureReason = response.ok
+        ? `SasPay response missing transaction id (${response.status})${diagnostic ? `: ${diagnostic}` : responseShape ? `; response fields: ${responseShape}` : ''}`
+        : `SasPay request failed (${response.status})${diagnostic ? `: ${diagnostic}` : responseShape ? `; response fields: ${responseShape}` : ''}`
+      console.error(`[create-payment] ${failureReason}`)
       if (response.status !== 409) {
-        await admin.from('payment_attempts').update({ status: 'FAILED', failure_reason: `SasPay request failed (${response.status})`, completed_at: new Date().toISOString() })
+        await admin.from('payment_attempts').update({ status: 'FAILED', failure_reason: failureReason, completed_at: new Date().toISOString() })
           .eq('id', attempt.id).eq('status', 'PENDING')
       }
-      return json({ error: 'SasPay could not start the payment. Retry or use WhatsApp.' }, response.status === 409 ? 409 : 502)
+      return json({ error: failureReason }, response.status === 409 ? 409 : 502)
     }
 
     const checkoutUrl = typeof payment.checkout_url === 'string' ? payment.checkout_url : ''
