@@ -248,7 +248,7 @@ from (values
 ) as t(slug, name_fr, name_en, price, commission, sort, ext_fr, ext_en);
 
 -- ---------- Forms and "what's included" ----------
-select pg_temp.tariff_form(slug)
+select pg_temp.tariff_form(s.slug)
 from public.services s
 join public.service_sections sec on sec.id = s.section_id
 where sec.slug = 'eq-cameroun-etablissements';
