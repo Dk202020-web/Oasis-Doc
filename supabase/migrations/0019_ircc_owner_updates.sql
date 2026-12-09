@@ -34,3 +34,59 @@ set external_fees_note_fr = 'Frais de l’organisme : environ 200 à 300 CAD (�
 where slug = 'eca-autres-organismes'
   and external_fees_note_fr = 'Frais de l’organisme (environ 200–300 CAD) payés directement à l’organisme.'
   and external_fees_note_en = 'Body fees (about CAD 200–300) paid directly to the body.';
+
+-- Australia destination and per-document evaluation service.
+create or replace function pg_temp.sec(p_cat text, p_slug text, p_fr text, p_en text, p_sort int)
+returns void language plpgsql as $$
+declare v_cat uuid;
+begin
+  select id into v_cat from public.categories where slug = p_cat;
+  if v_cat is null then raise exception 'Unknown category %', p_cat; end if;
+  insert into public.service_sections (category_id, slug, name_fr, name_en, sort_order, is_active)
+  select v_cat, p_slug, p_fr, p_en, p_sort, true
+  where not exists (select 1 from public.service_sections where slug = p_slug);
+end $$;
+
+select pg_temp.sec('equivalence-diplome', 'eq-australie', 'Australie', 'Australia', 5);
+
+update public.service_sections set sort_order = v.sort_order
+from (values ('eq-orientation', 0), ('eq-cameroun-etablissements', 1), ('eq-bts-diplomes', 2),
+             ('eq-preparation', 3), ('eq-canada', 4), ('eq-australie', 5), ('eq-france', 6),
+             ('eq-europe', 7), ('eq-usa', 8), ('eq-cameroun', 9)) as v(slug, sort_order)
+where public.service_sections.slug = v.slug;
+
+insert into public.services (
+  section_id, slug, name_fr, name_en, description_fr, description_en,
+  price_xaf, pricing_mode, unit_label_fr, unit_label_en, included_units,
+  unit_price_xaf, max_units, processing_days_min, processing_days_max,
+  external_fees_note_fr, external_fees_note_en, sort_order, is_active
+)
+select sec.id, 'evaluation-australie', 'Évaluation de diplômes — Australie', 'Diploma evaluation — Australia',
+  'Évaluation et reconnaissance de vos documents pour l''Australie (immigration, études ou emploi). Nous préparons et suivons votre dossier.',
+  'Evaluation and recognition of your documents for Australia (immigration, study or work). We prepare and follow your file.',
+  31500, 'per_unit', 'document', 'document', 1, 31500, 10, 7, 21,
+  'Les frais propres à l’organisme d’évaluation sont réglés directement auprès de celui-ci.',
+  'The assessing body’s own fees are paid directly to that body.', 0, true
+from public.service_sections sec
+where sec.slug = 'eq-australie'
+  and not exists (select 1 from public.services where slug = 'evaluation-australie');
+
+insert into public.service_requirements (
+  service_id, key, type, label_fr, label_en, help_text, help_text_en,
+  is_required, accepted_formats, max_size_mb, sort_order
+)
+select target.id, source.key,
+  case when source.key = 'reference' then 'short_text' else source.type end,
+  case when source.key = 'reference' then 'Numéro de référence du dossier' else source.label_fr end,
+  case when source.key = 'reference' then 'File reference number' else source.label_en end,
+  source.help_text, source.help_text_en, source.is_required,
+  source.accepted_formats, source.max_size_mb, source.sort_order
+from public.services target
+join public.services template on template.slug = 'eca-wes-canada'
+join public.service_requirements source on source.service_id = template.id
+where target.slug = 'evaluation-australie'
+  and source.key in ('full_name', 'birth_date', 'diplomas_list', 'reference', 'diplomas', 'transcripts', 'passport', 'name_change', 'notes')
+  and not exists (
+    select 1 from public.service_requirements existing
+    where existing.service_id = target.id and existing.key = source.key
+  );

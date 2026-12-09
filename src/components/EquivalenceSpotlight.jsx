@@ -4,6 +4,7 @@ import { useLang, text } from '../context/LangContext'
 export const EQUIVALENCE_DESTINATIONS = [
   { id: 'diplomes-camerounais', flag: '🇨🇲', fr: 'Mes diplômes camerounais', en: 'My Cameroonian diplomas' },
   { id: 'canada', flag: '🇨🇦', fr: 'Canada', en: 'Canada' },
+  { id: 'australie', flag: '🇦🇺', fr: 'Australie', en: 'Australia' },
   { id: 'quebec', flag: '⚜️', fr: 'Québec', en: 'Québec' },
   { id: 'france', flag: '🇫🇷', fr: 'France', en: 'France' },
   { id: 'belgique', flag: '🇧🇪', fr: 'Belgique', en: 'Belgium' },

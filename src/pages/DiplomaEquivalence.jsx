@@ -21,6 +21,11 @@ const GUIDES = {
     fr: ['Immigration : évaluation EDE (WES, ICAS, IQAS, CES, ICES).', 'Les relevés partent souvent sous pli scellé de l’université. Professions réglementées : ordre professionnel.'],
     en: ['Immigration: ECA (WES, ICAS, IQAS, CES, ICES).', 'Transcripts often go sealed from the university. Regulated professions: professional regulator.']
   },
+  australie: {
+    services: ['evaluation-australie'],
+    fr: ['Évaluation de vos diplômes pour l’Australie, à partir de 31 500 FCFA par document.', 'Nous préparons et suivons votre dossier pour l’immigration, les études ou l’emploi. Les frais de l’organisme sont réglés directement auprès de celui-ci.'],
+    en: ['Evaluation of your diplomas for Australia, from 31,500 FCFA per document.', 'We prepare and follow your file for immigration, study or work. The assessing body’s fees are paid directly to it.']
+  },
   quebec: {
     services: ['evaluation-comparative-quebec'],
     fr: ['Évaluation comparative du MIFI, pour l’emploi au Québec.', 'Ne remplace pas l’EDE fédérale d’Entrée express.'],
