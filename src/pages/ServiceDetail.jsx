@@ -114,10 +114,19 @@ export default function ServiceDetail() {
   const visibleRequirements = useMemo(() => getVisibleRequirements(requirements, values), [requirements, values])
   const surcharge = useMemo(() => optionSurcharges(visibleRequirements, values), [visibleRequirements, values])
   const formValues = useMemo(() => Object.fromEntries(visibleRequirements.map((req) => [req.id, values[req.id]]).filter(([, value]) => value !== undefined)), [visibleRequirements, values])
-  const stepNumbers = useMemo(() => [...new Set(requirements.map((req) => Number(req.form_step) || 1))].sort((a, b) => a - b), [requirements])
+  const stepAssignment = useMemo(() => {
+    const configured = requirements.map((req) => Number(req.form_step) || 1)
+    const hasConfiguredSteps = new Set(configured).size > 1
+    if (hasConfiguredSteps || requirements.length < 6) {
+      return Object.fromEntries(requirements.map((req, index) => [req.id, configured[index]]))
+    }
+    // Long legacy forms have no configured sections; divide their ordered fields into thirds.
+    return Object.fromEntries(requirements.map((req, index) => [req.id, Math.floor(index * 3 / requirements.length) + 1]))
+  }, [requirements])
+  const stepNumbers = useMemo(() => [...new Set(Object.values(stepAssignment))].sort((a, b) => a - b), [stepAssignment])
   const hasStepper = stepNumbers.length > 1
   const finalStep = stepNumbers[stepNumbers.length - 1] || 1
-  const currentStepRequirements = visibleRequirements.filter((req) => (Number(req.form_step) || 1) === currentStep)
+  const currentStepRequirements = visibleRequirements.filter((req) => stepAssignment[req.id] === currentStep)
   const hasAccountValue = requirements.find((req) => req.key === 'has_account')
   const hasAccount = hasAccountValue ? values[hasAccountValue.id] : undefined
   const price = useMemo(() => withSurcharges(priceServiceLine(service, quantity, express), surcharge), [service, quantity, express, surcharge])
@@ -303,7 +312,7 @@ export default function ServiceDetail() {
             {hasStepper && (
               <div className="mb-5" aria-label={text(lang, 'Progression du formulaire', 'Form progress')}>
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <p id="service-form-heading" tabIndex={-1} className="text-sm font-bold text-oasis-blue focus:outline-none">{text(lang, `Étape ${stepNumbers.indexOf(currentStep) + 1}/${stepNumbers.length}`, `Step ${stepNumbers.indexOf(currentStep) + 1}/${stepNumbers.length}`)} · {currentStep === stepNumbers[0] ? text(lang, 'Informations de départ', 'Getting started') : currentStep === finalStep ? text(lang, 'Documents', 'Documents') : text(lang, 'Diplômes et détails', 'Diplomas and details')}</p>
+                  <p id="service-form-heading" tabIndex={-1} className="text-sm font-bold text-oasis-blue focus:outline-none">{text(lang, `Étape ${stepNumbers.indexOf(currentStep) + 1}/${stepNumbers.length}`, `Step ${stepNumbers.indexOf(currentStep) + 1}/${stepNumbers.length}`)} · {currentStep === stepNumbers[0] ? text(lang, 'Informations générales', 'General information') : currentStep === finalStep ? text(lang, 'Documents et confirmation', 'Documents and review') : text(lang, 'Détails du dossier', 'Application details')}</p>
                   <span className="text-xs text-slate-500">{Math.round(((stepNumbers.indexOf(currentStep) + 1) / stepNumbers.length) * 100)}%</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin="1" aria-valuemax={stepNumbers.length} aria-valuenow={stepNumbers.indexOf(currentStep) + 1}>
