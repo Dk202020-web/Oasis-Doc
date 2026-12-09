@@ -29,8 +29,15 @@ export default function OrderConfirmation() {
   const navigate = useNavigate()
   const { lang } = useLang()
   const toast = useToast()
-  const [{ orderRef, total, hasQuoteItems, needsOriginal }] = useState(() => readConfirmation(location.state))
+  const [{ orderId, orderRef, total, hasQuoteItems, needsOriginal }] = useState(() => readConfirmation(location.state))
   const [contacts, setContacts] = useState(DEFAULT_CONTACTS)
+  const [network, setNetwork] = useState('mtn_cm')
+  const [phone, setPhone] = useState('')
+  const [attemptId, setAttemptId] = useState('')
+  const [paymentStatus, setPaymentStatus] = useState('idle')
+  const [paymentError, setPaymentError] = useState('')
+  const [checkoutUrl, setCheckoutUrl] = useState('')
+  const [startingPayment, setStartingPayment] = useState(false)
 
   useEffect(() => {
     if (!orderRef) {
@@ -50,6 +57,68 @@ export default function OrderConfirmation() {
   }, [orderRef, navigate])
 
   const primaryContact = getPrimaryContact(contacts)
+
+  useEffect(() => {
+    if (!attemptId || paymentStatus !== 'waiting') return
+    let active = true
+    const startedAt = Date.now()
+    let timer
+    const poll = async () => {
+      if (!active) return
+      if (Date.now() - startedAt >= 180000) {
+        setPaymentStatus('timedout')
+        return
+      }
+      const { data, error } = await supabase.functions.invoke('payment-status', { body: { attempt_id: attemptId } })
+      if (!active) return
+      if (!error && data) {
+        if (data.status === 'SUCCESS') {
+          setPaymentStatus(data.order_paid ? 'success' : 'review')
+          return
+        }
+        if (data.status === 'FAILED' || data.status === 'CANCELLED') {
+          setPaymentStatus('failed')
+          return
+        }
+      }
+      timer = setTimeout(poll, 4000)
+    }
+    timer = setTimeout(poll, 4000)
+    return () => { active = false; clearTimeout(timer) }
+  }, [attemptId, paymentStatus])
+
+  async function startPayment() {
+    if (startingPayment) return
+    if (!/^\+237\d{9}$/.test(phone.trim())) {
+      setPaymentError(text(lang, 'Entrez un numéro camerounais au format +237XXXXXXXXX.', 'Enter a Cameroon phone number in +237XXXXXXXXX format.'))
+      return
+    }
+    setStartingPayment(true)
+    setPaymentError('')
+    try {
+      const { data, error } = await supabase.functions.invoke('create-payment', {
+        body: { order_id: orderId, network, phone: phone.trim() }
+      })
+      if (error || !data?.attempt_id) throw error || new Error('Payment could not start')
+      setAttemptId(data.attempt_id)
+      if (data.checkout_url) {
+        setCheckoutUrl(data.checkout_url)
+        window.open(data.checkout_url, '_blank', 'noopener,noreferrer')
+      }
+      setPaymentStatus('waiting')
+    } catch {
+      setPaymentError(text(lang, 'Le paiement n’a pas pu démarrer. Réessayez ou payez manuellement sur WhatsApp.', 'Payment could not start. Retry or pay manually on WhatsApp.'))
+    } finally {
+      setStartingPayment(false)
+    }
+  }
+
+  function retryPayment() {
+    setAttemptId('')
+    setCheckoutUrl('')
+    setPaymentStatus('idle')
+    setPaymentError('')
+  }
 
   async function copyReference() {
     try {
@@ -93,6 +162,37 @@ export default function OrderConfirmation() {
           )}
         </div>
 
+        {!hasQuoteItems && orderId && (
+          <section className="mt-6 rounded-xl border border-oasis-green/20 bg-white p-4 text-left">
+            <h2 className="font-bold text-slate-900">{text(lang, 'Payer par Mobile Money', 'Pay with Mobile Money')}</h2>
+            {paymentStatus === 'idle' && (
+              <div className="mt-3 space-y-3">
+                <div>
+                  <label className="label" htmlFor="payment-network">{text(lang, 'Réseau', 'Network')}</label>
+                  <select id="payment-network" className="input" value={network} onChange={(event) => setNetwork(event.target.value)}>
+                    <option value="mtn_cm">MTN Mobile Money</option>
+                    <option value="orange_cm">Orange Money</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="label" htmlFor="payment-phone">{text(lang, 'Numéro Mobile Money', 'Mobile Money number')}</label>
+                  <input id="payment-phone" className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="+237XXXXXXXXX" value={phone} onChange={(event) => setPhone(event.target.value)} />
+                </div>
+                {paymentError && <p role="alert" className="text-sm text-red-600">{paymentError}</p>}
+                <button type="button" onClick={startPayment} disabled={startingPayment} className="btn-accent min-h-[44px] w-full">
+                  {startingPayment ? text(lang, 'Envoi en cours…', 'Starting payment…') : text(lang, 'Payer maintenant', 'Pay now')}
+                </button>
+              </div>
+            )}
+            {paymentStatus === 'waiting' && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{text(lang, 'Confirmez sur votre téléphone avec votre code PIN', 'Confirm on your phone with your PIN')}</p>}
+            {paymentStatus === 'success' && <p role="status" className="mt-3 rounded-lg bg-green-50 p-3 text-sm font-semibold text-green-800">{text(lang, 'Paiement confirmé. Merci.', 'Payment confirmed. Thank you.')}</p>}
+            {paymentStatus === 'review' && <p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{text(lang, 'Paiement reçu. Notre équipe vérifie le montant avant de confirmer la commande.', 'Payment received. Our team is reviewing the amount before confirming the order.')}</p>}
+            {paymentStatus === 'failed' && <div role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800"><p>{text(lang, 'Le paiement a échoué.', 'Payment failed.')}</p><button type="button" onClick={retryPayment} className="mt-2 font-semibold underline">{text(lang, 'Réessayer', 'Try again')}</button></div>}
+            {paymentStatus === 'timedout' && <div role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900"><p>{text(lang, 'Le paiement est toujours en attente. Nous confirmerons dès réception.', 'Payment is still pending. We will confirm when it is received.')}</p><button type="button" onClick={() => setPaymentStatus('waiting')} className="mt-2 font-semibold underline">{text(lang, 'Continuer la vérification', 'Continue checking')}</button></div>}
+            {checkoutUrl && <a className="mt-2 block break-all text-sm text-oasis-blue underline" href={checkoutUrl} target="_blank" rel="noreferrer">{text(lang, 'Ouvrir la page de paiement', 'Open payment page')}</a>}
+          </section>
+        )}
+
         <div className="mt-6 rounded-lg bg-oasis-green-light p-4 text-left text-sm text-slate-700">
           <p className="font-semibold">{text(lang, 'Prochaines étapes', 'Next steps')}</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
@@ -114,7 +214,7 @@ export default function OrderConfirmation() {
           rel="noreferrer"
           className="btn-accent mt-6 w-full"
         >
-          {text(lang, 'Continuer sur WhatsApp', 'Continue on WhatsApp')}
+          {text(lang, 'Ou payer manuellement sur WhatsApp', 'Or pay manually on WhatsApp')}
         </a>
 
         <Link to="/mes-commandes" className="mt-3 block text-sm text-oasis-blue">
