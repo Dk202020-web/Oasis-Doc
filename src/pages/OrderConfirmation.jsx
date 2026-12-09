@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { supabase } from '../supabaseClient'
 import { buildWhatsAppLink, DEFAULT_CONTACTS, fetchWhatsAppContacts, getPrimaryContact } from '../lib/whatsapp'
 import { useLang, text } from '../context/LangContext'
 import { useToast } from '../context/ToastContext'
@@ -106,8 +107,22 @@ export default function OrderConfirmation() {
         window.open(data.checkout_url, '_blank', 'noopener,noreferrer')
       }
       setPaymentStatus('waiting')
-    } catch {
-      setPaymentError(text(lang, 'Le paiement n’a pas pu démarrer. Réessayez ou payez manuellement sur WhatsApp.', 'Payment could not start. Retry or pay manually on WhatsApp.'))
+    } catch (error) {
+      // Supabase function errors carry the safe JSON response in `context`.
+      // Show the actual server reason instead of hiding every failure behind
+      // the same generic checkout message.
+      let detail = ''
+      const status = error?.context?.status || error?.status
+      if (typeof error?.context?.clone === 'function') {
+        try {
+          const body = await error.context.clone().json()
+          if (typeof body?.error === 'string') detail = body.error
+        } catch { /* non-JSON response */ }
+      }
+      console.error('[payment] Could not start payment', { status, detail: detail || undefined })
+      setPaymentError(detail
+        ? `${text(lang, 'Erreur de paiement', 'Payment error')}${status ? ` (${status})` : ''}: ${detail}`
+        : text(lang, 'Le paiement n’a pas pu démarrer. Consultez les journaux Supabase de create-payment.', 'Payment could not start. Check the Supabase create-payment function logs.'))
     } finally {
       setStartingPayment(false)
     }
