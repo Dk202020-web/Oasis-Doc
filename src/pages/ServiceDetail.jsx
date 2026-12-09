@@ -60,6 +60,7 @@ export default function ServiceDetail() {
   const [quantity, setQuantity] = useState(1)
   const [express, setExpress] = useState(false)
   const [invalidIds, setInvalidIds] = useState([])
+  const [currentStep, setCurrentStep] = useState(1)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -86,6 +87,7 @@ export default function ServiceDetail() {
       setQuantity(Math.max(1, sv.included_units || 1))
       setExpress(false)
       setValues({})
+      setCurrentStep(1)
       const { data: reqs, error: requirementsError } = await supabase
         .from('service_requirements')
         .select('*')
@@ -112,6 +114,10 @@ export default function ServiceDetail() {
   const visibleRequirements = useMemo(() => getVisibleRequirements(requirements, values), [requirements, values])
   const surcharge = useMemo(() => optionSurcharges(visibleRequirements, values), [visibleRequirements, values])
   const formValues = useMemo(() => Object.fromEntries(visibleRequirements.map((req) => [req.id, values[req.id]]).filter(([, value]) => value !== undefined)), [visibleRequirements, values])
+  const stepNumbers = useMemo(() => [...new Set(requirements.map((req) => Number(req.form_step) || 1))].sort((a, b) => a - b), [requirements])
+  const hasStepper = stepNumbers.length > 1
+  const finalStep = stepNumbers[stepNumbers.length - 1] || 1
+  const currentStepRequirements = visibleRequirements.filter((req) => (Number(req.form_step) || 1) === currentStep)
   const hasAccountValue = requirements.find((req) => req.key === 'has_account')
   const hasAccount = hasAccountValue ? values[hasAccountValue.id] : undefined
   const price = useMemo(() => withSurcharges(priceServiceLine(service, quantity, express), surcharge), [service, quantity, express, surcharge])
@@ -147,8 +153,8 @@ export default function ServiceDetail() {
   }
 
   // Flags every missing required field at once and scrolls to the first.
-  function validate() {
-    const missing = visibleRequirements.filter((req) => (req.is_required || (req.key === 'account_reference' && hasAccount === 'yes')) && isEmpty(values[req.id]))
+  function validate(scope = visibleRequirements) {
+    const missing = scope.filter((req) => (req.is_required || (req.key === 'account_reference' && hasAccount === 'yes')) && isEmpty(values[req.id]))
     setInvalidIds(missing.map((req) => req.id))
     if (missing.length > 0) {
       const first = pick(missing[0], 'label', lang)
@@ -188,6 +194,12 @@ export default function ServiceDetail() {
       toast.success(text(lang, 'Service ajouté au panier.', 'Service added to cart.'))
       navigate(service.section?.category?.slug ? `/services/${service.section.category.slug}` : '/services')
     }
+  }
+
+  function nextStep() {
+    if (!validate(currentStepRequirements)) return
+    setCurrentStep((step) => Math.min(finalStep, step + 1))
+    document.getElementById('service-form-heading')?.focus()
   }
 
   if (loading) return <PageLoader />
@@ -288,8 +300,20 @@ export default function ServiceDetail() {
             )}
 
             <h2 className="mb-4 border-b border-slate-100 pb-3 text-lg font-bold text-slate-900">{text(lang, 'À fournir', 'Required')}</h2>
+            {hasStepper && (
+              <div className="mb-5" aria-label={text(lang, 'Progression du formulaire', 'Form progress')}>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p id="service-form-heading" tabIndex={-1} className="text-sm font-bold text-oasis-blue focus:outline-none">{text(lang, `Étape ${stepNumbers.indexOf(currentStep) + 1}/${stepNumbers.length}`, `Step ${stepNumbers.indexOf(currentStep) + 1}/${stepNumbers.length}`)} · {currentStep === stepNumbers[0] ? text(lang, 'Informations de départ', 'Getting started') : currentStep === finalStep ? text(lang, 'Documents', 'Documents') : text(lang, 'Diplômes et détails', 'Diplomas and details')}</p>
+                  <span className="text-xs text-slate-500">{Math.round(((stepNumbers.indexOf(currentStep) + 1) / stepNumbers.length) * 100)}%</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin="1" aria-valuemax={stepNumbers.length} aria-valuenow={stepNumbers.indexOf(currentStep) + 1}>
+                  <div className="h-full rounded-full bg-oasis-green transition-[width]" style={{ width: `${((stepNumbers.indexOf(currentStep) + 1) / stepNumbers.length) * 100}%` }} />
+                </div>
+                <ol className="sr-only">{stepNumbers.map((step, index) => <li key={step} aria-current={step === currentStep ? 'step' : undefined}>{text(lang, `Étape ${index + 1}`, `Step ${index + 1}`)}</li>)}</ol>
+              </div>
+            )}
             <div className="space-y-3">
-              {visibleRequirements.map((req) => (
+              {currentStepRequirements.map((req) => (
                 <RequirementField
                   key={req.id}
                   requirement={req}
@@ -306,6 +330,12 @@ export default function ServiceDetail() {
               )}
             </div>
             {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
+            {hasStepper && (
+              <div className="mt-5 flex justify-between gap-3">
+                <button type="button" onClick={() => { setCurrentStep((step) => Math.max(stepNumbers[0], step - 1)); setError('') }} disabled={currentStep === stepNumbers[0]} className="btn-outline min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50">{text(lang, 'Retour', 'Back')}</button>
+                {currentStep < finalStep && <button type="button" onClick={nextStep} className="btn-primary min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{text(lang, 'Suivant', 'Next')}</button>}
+              </div>
+            )}
           </section>
         </div>
 
@@ -406,14 +436,14 @@ export default function ServiceDetail() {
               </div>
             )}
 
-            <div className="flex flex-col gap-2">
-              <button onClick={() => addToCart(true)} className="btn-accent w-full">
+            {(!hasStepper || currentStep === finalStep) && <div className="flex flex-col gap-2">
+              <button onClick={() => addToCart(true)} className="btn-accent min-h-[44px] w-full">
                 {quote ? text(lang, 'Demander un devis', 'Request a quote') : text(lang, 'Commander maintenant', 'Order now')}
               </button>
-              <button onClick={() => addToCart(false)} className="btn-outline w-full">
+              <button onClick={() => addToCart(false)} className="btn-outline min-h-[44px] w-full">
                 <CartIcon /> {text(lang, 'Ajouter et continuer', 'Add and continue')}
               </button>
-            </div>
+            </div>}
 
             {!user && (
               <div className="flex gap-2 text-sm">

@@ -133,3 +133,30 @@ join (values
   ('account_reference', 3, '{"key":"has_account","equals":"yes"}'::jsonb)
 ) as f(key, sort_order, show_if) on true
 where r.service_id = s.id and s.slug in ('eca-wes-canada', 'eca-autres-organismes') and r.key = f.key;
+
+-- Three-step application form. Fields with no matching key remain on step 1.
+alter table public.service_requirements
+  add column if not exists form_step smallint not null default 1;
+
+update public.service_requirements r
+set form_step = case
+  when s.slug in ('eca-wes-canada', 'eca-autres-organismes') and r.key in ('has_account', 'create_account_for_me', 'can_share_access', 'account_reference', 'reference') then 1
+  when s.slug in ('eca-wes-canada', 'eca-autres-organismes') and r.key in ('full_name', 'birth_date', 'purpose', 'body', 'source_country', 'institution', 'institution_status', 'credential_type', 'academic_system', 'diplomas_list') then 2
+  when r.key in ('diplomas', 'transcripts', 'passport', 'name_change', 'notes', 'translations') then 3
+  when s.slug = 'evaluation-australie' and r.key in ('full_name', 'birth_date') then 1
+  when s.slug = 'evaluation-australie' and r.key in ('diplomas_list', 'reference') then 2
+  when s.slug = 'evaluation-australie' and r.key in ('diplomas', 'transcripts', 'passport', 'name_change', 'notes') then 3
+  else 1
+end
+from public.services s
+where r.service_id = s.id
+  and s.slug in ('eca-wes-canada', 'eca-autres-organismes', 'evaluation-australie')
+  and r.form_step <> case
+    when s.slug in ('eca-wes-canada', 'eca-autres-organismes') and r.key in ('has_account', 'create_account_for_me', 'can_share_access', 'account_reference', 'reference') then 1
+    when s.slug in ('eca-wes-canada', 'eca-autres-organismes') and r.key in ('full_name', 'birth_date', 'purpose', 'body', 'source_country', 'institution', 'institution_status', 'credential_type', 'academic_system', 'diplomas_list') then 2
+    when r.key in ('diplomas', 'transcripts', 'passport', 'name_change', 'notes', 'translations') then 3
+    when s.slug = 'evaluation-australie' and r.key in ('full_name', 'birth_date') then 1
+    when s.slug = 'evaluation-australie' and r.key in ('diplomas_list', 'reference') then 2
+    when s.slug = 'evaluation-australie' and r.key in ('diplomas', 'transcripts', 'passport', 'name_change', 'notes') then 3
+    else 1
+  end;
