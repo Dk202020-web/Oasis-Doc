@@ -128,6 +128,7 @@ export default function Cart() {
       clearCart()
       navigate('/confirmation', {
         state: {
+          orderId: order.id,
           orderRef: order.order_ref,
           total: order.total_xaf,
           hasQuoteItems: order.has_quote_items || order.delivery_needs_quote,

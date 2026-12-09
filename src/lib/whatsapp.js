@@ -2,13 +2,11 @@ import { supabase } from '../supabaseClient'
 
 // The primary fallback contact used by the app when the admin has not
 // configured a live value in the settings table.
-export const DEFAULT_WHATSAPP_NUMBER = '+237690409736'
+export const DEFAULT_WHATSAPP_NUMBER = '+237678117309'
 
 export const DEFAULT_CONTACTS = [
-  {
-    label: 'Support WhatsApp',
-    number: DEFAULT_WHATSAPP_NUMBER
-  }
+  { label: 'WhatsApp', number: DEFAULT_WHATSAPP_NUMBER },
+  { label: 'WhatsApp', number: '+237698934244' }
 ]
 
 let contactsPromise = null
@@ -107,8 +105,29 @@ export async function fetchWhatsAppContacts() {
   return contactsPromise
 }
 
-export function buildWhatsAppLink(orderRef, number = DEFAULT_WHATSAPP_NUMBER) {
+// Pretty print a Cameroon number: +237 678 117 309
+export function formatPhone(number) {
+  const digits = String(number || '').replace(/[^\d]/g, '')
+  if (digits.length === 12 && digits.startsWith('237')) {
+    return `+237 ${digits.slice(3, 6)} ${digits.slice(6, 9)} ${digits.slice(9)}`
+  }
+  return String(number || '')
+}
+
+// With an order reference the message carries the payment proof. Without
+// one (contact page, footer) it is a plain first contact.
+export function buildWhatsAppLink(orderRef, number = DEFAULT_WHATSAPP_NUMBER, lang = 'fr') {
   const digits = String(number || DEFAULT_WHATSAPP_NUMBER).replace(/[^\d]/g, '')
-  const message = `Bonjour, je viens d'effectuer une commande sur Oasis-Doc (reference: ${orderRef}). Voici la preuve de paiement.`
+  const hasOrder = Boolean(orderRef) && orderRef !== 'N/A'
+  let message
+  if (hasOrder) {
+    message = lang === 'en'
+      ? `Hello, I have just placed an order on Oasis-Doc (reference: ${orderRef}). Here is my proof of payment.`
+      : `Bonjour, je viens d'effectuer une commande sur Oasis-Doc (référence : ${orderRef}). Voici ma preuve de paiement.`
+  } else {
+    message = lang === 'en'
+      ? 'Hello Oasis-Doc, I would like some information about your services.'
+      : 'Bonjour Oasis-Doc, je souhaite avoir des informations sur vos services.'
+  }
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`
 }

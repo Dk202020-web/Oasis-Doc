@@ -5,6 +5,7 @@ import Footer from './components/Footer'
 import ErrorBoundary from './components/ErrorBoundary'
 import PageLoader from './components/PageLoader'
 import ScrollToTop from './components/ScrollToTop'
+import PageMeta from './components/PageMeta'
 import { ProtectedRoute, AdminRoute } from './components/RouteGuards'
 
 // The landing page ships in the main bundle; every other page is loaded on
@@ -47,6 +48,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
+      <PageMeta />
       <Navbar />
       <main className="flex-1">
         <ErrorBoundary resetKey={location.pathname}>

@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom'
 import { useLang, text } from '../context/LangContext'
 
 export const EQUIVALENCE_DESTINATIONS = [
+  { id: 'diplomes-camerounais', flag: '🇨🇲', fr: 'Mes diplômes camerounais', en: 'My Cameroonian diplomas' },
   { id: 'canada', flag: '🇨🇦', fr: 'Canada', en: 'Canada' },
+  { id: 'australie', flag: '🇦🇺', fr: 'Australie', en: 'Australia' },
   { id: 'quebec', flag: '⚜️', fr: 'Québec', en: 'Québec' },
   { id: 'france', flag: '🇫🇷', fr: 'France', en: 'France' },
   { id: 'belgique', flag: '🇧🇪', fr: 'Belgique', en: 'Belgium' },
@@ -21,17 +23,22 @@ export default function EquivalenceSpotlight({ compact = false }) {
     return (
       <Link
         to="/equivalence-diplome"
-        className="group flex flex-col gap-3 rounded-2xl bg-gradient-to-r from-[#166534] via-[#07864A] to-[#287653] p-5 text-white no-underline shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        className="group flex flex-col gap-4 rounded-2xl border border-[#dce9df] bg-white p-5 text-oasis-green-dark no-underline shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:p-6"
       >
         <span className="flex items-center gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl" aria-hidden="true">🎓</span>
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e8f5ec] text-[#166534]" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" stroke="currentColor" strokeWidth="1.7">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M14 3.75v4h4M8.5 12h7M8.5 15.5h7" />
+            </svg>
+          </span>
           <span>
-            <span className="block text-xs font-bold uppercase tracking-[.16em] text-white/70">{text(lang, 'Nouveau', 'New')}</span>
-            <span className="block text-lg font-extrabold">{text(lang, 'Équivalence de diplômes', 'Diploma equivalence')}</span>
-            <span className="block text-sm text-white/85">{text(lang, 'Canada · France · Europe · États-Unis', 'Canada · France · Europe · USA')}</span>
+            <span className="block text-xs font-bold uppercase tracking-[.16em] text-[#64816d]">{text(lang, 'Équivalences', 'Equivalency')}</span>
+            <span className="block text-lg font-bold text-[#17231b]">{text(lang, 'Équivalence de diplômes', 'Diploma equivalence')}</span>
+            <span className="block text-sm text-slate-600">{text(lang, 'Canada · France · Europe · États-Unis', 'Canada · France · Europe · USA')}</span>
           </span>
         </span>
-        <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-oasis-green-dark transition group-hover:bg-oasis-green-light">
+        <span className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#166534] px-4 py-2.5 text-sm font-semibold text-white transition-colors group-hover:bg-[#287653]">
           {text(lang, 'Commencer →', 'Start →')}
         </span>
       </Link>
@@ -65,7 +72,7 @@ export default function EquivalenceSpotlight({ compact = false }) {
             <Link
               key={destination.id}
               to={`/equivalence-diplome#${destination.id}`}
-              className={`flex items-center gap-2.5 rounded-xl bg-white/10 px-3 py-3 text-sm font-semibold text-white no-underline ring-1 ring-white/15 transition hover:bg-white/20 ${destination.id === 'cameroun' ? 'col-span-2' : ''}`}
+              className={`flex items-center gap-2.5 rounded-xl bg-white/10 px-3 py-3 text-sm font-semibold text-white no-underline ring-1 ring-white/15 transition hover:bg-white/20 ${destination.id === 'diplomes-camerounais' ? 'col-span-2' : ''}`}
             >
               <span className="text-xl" aria-hidden="true">{destination.flag}</span>
               {lang === 'en' ? destination.en : destination.fr}

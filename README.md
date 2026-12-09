@@ -35,7 +35,7 @@ services are pre-seeded so you can test end-to-end immediately.
    requirement fields, so you have real data to click through.
 4. To enable the diploma-equivalence workflow and its complete localized
    country list, run migrations `0002` through `0006` in filename order.
-5. **Required:** run `0007` through `0015` in order. (If you ever re-run
+5. **Required:** run `0007` through `0016` in order. (If you ever re-run
    one of them, re-run all the following ones too: later migrations
    update the `submit_order()` checkout function.)
    - `0008_security_hardening.sql` locks down roles, deliverable downloads
@@ -64,6 +64,14 @@ services are pre-seeded so you can test end-to-end immediately.
      details.
    - `0015_security_hardening.sql` makes new tracking references
      unguessable and limits public settings reads to WhatsApp contacts.
+   - `0016_cameroon_equivalence_tariffs.sql` loads the agency's equivalence
+     tariffs by Cameroonian institution (all-in price, per-document price
+     or all-in + commission), the BTS diploma retrieval / issuing services
+     and a new "Commission" price line (`services.commission_xaf`, editable
+     in Admin → Services & tarifs).
+   - `0019_ircc_owner_updates.sql` updates IRCC equivalence pricing and
+     forms, adds Australia, and updates the WhatsApp contacts. Migrations
+     `0017` and `0018` are reserved for security and payments.
    - **Skip `supabase/seed.sql`** on a real project: it is superseded by
      `0011`.
 6. **Supabase → Authentication → URL Configuration:** set the Site URL to
@@ -100,7 +108,11 @@ in the dashboard — no more manual DB edits needed for that.
    ```
    VITE_SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
    VITE_SUPABASE_ANON_KEY=YOUR-ANON-PUBLIC-KEY
+   VITE_SITE_URL=https://oasis-doc.com
    ```
+   `VITE_SITE_URL` is the public address used for page links shared on
+   WhatsApp/Facebook and for Google. If the domain changes, also update
+   `index.html`, `public/robots.txt` and `public/sitemap.xml`.
 
 ## 5. Run it locally
 
@@ -118,9 +130,22 @@ Open the URL it prints (usually http://localhost:5173).
 3. Build settings:
    - Build command: `npm run build`
    - Output directory: `dist`
-4. Add the same two environment variables (`VITE_SUPABASE_URL`,
-   `VITE_SUPABASE_ANON_KEY`) in the Cloudflare Pages project settings.
+4. Add the same environment variables (`VITE_SUPABASE_URL`,
+   `VITE_SUPABASE_ANON_KEY`, `VITE_SITE_URL`) in the Cloudflare Pages
+   project settings.
 5. Deploy.
+
+### Custom domain (oasis-doc.com)
+
+1. Cloudflare Pages → the project → **Custom domains** → add
+   `oasis-doc.com`, then `www.oasis-doc.com`.
+2. Supabase → Authentication → URL Configuration: Site URL
+   `https://oasis-doc.com`, and add `https://oasis-doc.com/connexion` and
+   `https://oasis-doc.com/reinitialiser-mot-de-passe` to the redirect URLs.
+3. Supabase Edge Function secrets: `ALLOWED_ORIGINS=https://oasis-doc.com,https://www.oasis-doc.com`
+   and `SITE_URL=https://oasis-doc.com`.
+4. `public/_headers` already tells Google not to index the old
+   `oasis-doc.pages.dev` address.
 
 ---
 
@@ -143,7 +168,7 @@ Open the URL it prints (usually http://localhost:5173).
 ## WhatsApp payment hand-off
 
 - The number customers send payment screenshots to is
-  **+237690409736** by default, stored in the `settings` table
+  **+237678117309** by default, stored in the `settings` table
   (`key = 'whatsapp_number'`).
 - It's shown on the order confirmation screen right after checkout,
   on the "Comment ça marche" page (step 2), and on the Contact page.
@@ -157,10 +182,12 @@ Open the URL it prints (usually http://localhost:5173).
   address in Resend). The Supabase project provides `SUPABASE_URL`,
   `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions.
 - Optional secret `ALLOWED_ORIGINS` (comma-separated, e.g.
-  `https://oasis-doc.pages.dev,http://localhost:5173`) restricts which
+  `https://oasis-doc.com,http://localhost:5173`) restricts which
   sites may call the function. Each new order emails the admin only once.
 - New orders email the admin; when an admin uploads a deliverable, the
-  customer receives a private download link that expires after seven days.
+  customer receives a private download link that expires after 48 hours.
+  Optional secret `SITE_URL` (default `https://oasis-doc.com`) is used for
+  the links back to the site in those emails.
 - WhatsApp remains a click-to-open hand-off. Automatic WhatsApp delivery
   requires a WhatsApp Business API provider and approved business setup.
 

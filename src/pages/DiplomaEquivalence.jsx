@@ -5,15 +5,26 @@ import { useLang, text } from '../context/LangContext'
 import ServiceCard from '../components/ServiceCard'
 import PageLoader from '../components/PageLoader'
 import { EQUIVALENCE_DESTINATIONS } from '../components/EquivalenceSpotlight'
+import { CAD_TO_XAF, cadToXaf, formatXaf } from '../lib/pricing'
 
 // Guided entry point for diploma recognition: pick a destination, see the
 // right official body in one line, then order the matching services
 // (priced and tracked like every other catalogue service).
 const GUIDES = {
+  'diplomes-camerounais': {
+    services: [],
+    fr: ['Équivalence de votre diplôme camerounais, au tarif de l’établissement qui l’a délivré.', 'Constitution du dossier, traitement et envoi à l’organisme destinataire (WES, ENIC-NARIC, université…).'],
+    en: ['Equivalence of your Cameroonian diploma, at the tariff of the institution that issued it.', 'File preparation, processing and shipment to the receiving body (WES, ENIC-NARIC, university…).']
+  },
   canada: {
     services: ['eca-wes-canada', 'eca-autres-organismes', 'reconnaissance-professionnelle-canada'],
-    fr: ['Immigration : évaluation EDE (WES, ICAS, IQAS, CES, ICES).', 'Les relevés partent souvent sous pli scellé de l’université. Professions réglementées : ordre professionnel.'],
-    en: ['Immigration: ECA (WES, ICAS, IQAS, CES, ICES).', 'Transcripts often go sealed from the university. Regulated professions: professional regulator.']
+    fr: ['Évaluation des diplômes pour l’immigration canadienne (IRCC) avec WES, ICAS, IQAS, CES ou ICES.', 'Nous préparons et suivons votre dossier. Pour une profession réglementée, consultez le service de reconnaissance professionnelle.'],
+    en: ['Diploma assessment for Canadian immigration (IRCC) through WES, ICAS, IQAS, CES or ICES.', 'We prepare and follow your file. For a regulated profession, see the professional recognition service.']
+  },
+  australie: {
+    services: ['evaluation-australie'],
+    fr: ['Évaluation de vos diplômes pour l’Australie, à partir de 31 500 FCFA par document.', 'Nous préparons et suivons votre dossier pour l’immigration, les études ou l’emploi. Les frais de l’organisme sont réglés directement auprès de celui-ci.'],
+    en: ['Evaluation of your diplomas for Australia, from 31,500 FCFA per document.', 'We prepare and follow your file for immigration, study or work. The assessing body’s fees are paid directly to it.']
   },
   quebec: {
     services: ['evaluation-comparative-quebec'],
@@ -59,6 +70,10 @@ const STEPS = [
   { fr: 'Déposer & suivre', en: 'File & follow', detailFr: 'Jusqu’au résultat', detailEn: 'Until the result' }
 ]
 
+// Agency tariff sections (0016): one service per issuing institution.
+const TARIFF_SECTIONS = ['eq-cameroun-etablissements', 'eq-bts-diplomes']
+const normalize = (value) => String(value || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
 const PREPARATION = ['releves-officiels-pli-scelle', 'legalisation-diplome-superieur', 'legalisation-minrex', 'traduction-en-fr', 'duplicata-diplome', 'authentification-diplome']
 
 export default function DiplomaEquivalence() {
@@ -68,8 +83,11 @@ export default function DiplomaEquivalence() {
   const [loading, setLoading] = useState(true)
   const [destination, setDestination] = useState(() => {
     const id = hash.replace('#', '')
-    return GUIDES[id] ? id : 'canada'
+    return GUIDES[id] ? id : 'diplomes-camerounais'
   })
+  const [tariffs, setTariffs] = useState([])
+  const [query, setQuery] = useState('')
+  const [cadAmount, setCadAmount] = useState('')
 
   useEffect(() => {
     const id = hash.replace('#', '')
@@ -95,6 +113,24 @@ export default function DiplomaEquivalence() {
     return () => { active = false }
   }, [])
 
+  useEffect(() => {
+    let active = true
+    supabase
+      .from('services')
+      .select('*, section:service_sections!inner(slug, name_fr, name_en)')
+      .in('section.slug', TARIFF_SECTIONS)
+      .eq('is_active', true)
+      .order('sort_order')
+      .then(({ data }) => { if (active) setTariffs(data || []) })
+    return () => { active = false }
+  }, [])
+
+  const filteredTariffs = useMemo(() => {
+    const needle = normalize(query).trim()
+    if (!needle) return tariffs
+    return tariffs.filter((service) => normalize(`${service.name_fr} ${service.name_en} ${service.slug}`).includes(needle))
+  }, [tariffs, query])
+
   const guide = GUIDES[destination]
   const [summary, detail] = lang === 'en' ? guide.en : guide.fr
   const guideServices = useMemo(() => guide.services.map((slug) => services[slug]).filter(Boolean), [guide, services])
@@ -105,8 +141,10 @@ export default function DiplomaEquivalence() {
     <div className="bg-oasis-bg pb-16">
       <section>
         <img
-          src="/Banner.png"
-          alt="Diploma equivalence banner"
+          src="/Banner.webp"
+          srcSet="/Banner-1280.webp 1280w, /Banner.webp 2560w"
+          sizes="100vw"
+          alt={text(lang, 'Équivalence de diplômes : vos diplômes camerounais, reconnus à l’étranger', 'Diploma equivalence: your Cameroonian diplomas, recognised abroad')}
           width={2560}
           height={960}
           fetchPriority="high"
@@ -149,7 +187,44 @@ export default function DiplomaEquivalence() {
           <div className="mt-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200/80" role="tabpanel">
             <p className="font-semibold text-slate-900">{summary}</p>
             <p className="mt-1 text-sm text-slate-500">{detail}</p>
-            {loading ? (
+            {destination === 'canada' && (
+              <div className="mt-4 max-w-md rounded-xl bg-slate-50 p-4">
+                <label className="label" htmlFor="cad-converter">{text(lang, 'Convertisseur CAD → FCFA', 'CAD → FCFA converter')}</label>
+                <input id="cad-converter" className="input" type="number" min="0" inputMode="decimal" value={cadAmount} onChange={(event) => setCadAmount(event.target.value)} />
+                <p className="mt-2 text-sm font-semibold text-slate-700" aria-live="polite">{cadAmount === '' ? text(lang, `Taux : 1 CAD = ${CAD_TO_XAF} FCFA`, `Rate: 1 CAD = ${CAD_TO_XAF} FCFA`) : formatXaf(cadToXaf(cadAmount))}</p>
+              </div>
+            )}
+            {destination === 'diplomes-camerounais' ? (
+              <div className="mt-4">
+                <input
+                  className="input"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={text(lang, 'Rechercher votre établissement : Douala, ENS, BTS…', 'Search your institution: Douala, ENS, BTS…')}
+                  aria-label={text(lang, 'Rechercher un établissement', 'Search an institution')}
+                />
+                {TARIFF_SECTIONS.map((slug) => {
+                  const group = filteredTariffs.filter((service) => service.section?.slug === slug)
+                  if (group.length === 0) return null
+                  return (
+                    <div key={slug} className="mt-5">
+                      <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">
+                        {lang === 'en' ? group[0].section.name_en : group[0].section.name_fr}
+                      </h3>
+                      <div className="mt-2 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                        {group.map((service) => <ServiceCard key={service.id} service={service} />)}
+                      </div>
+                    </div>
+                  )
+                })}
+                {filteredTariffs.length === 0 && tariffs.length > 0 && (
+                  <p className="mt-4 text-sm text-slate-500">
+                    {text(lang, 'Aucun établissement trouvé. Contactez-nous : nous traitons aussi les cas non listés.', 'No institution found. Contact us: we also handle unlisted cases.')}
+                  </p>
+                )}
+              </div>
+            ) : loading ? (
               <PageLoader />
             ) : guideServices.length > 0 ? (
               <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">

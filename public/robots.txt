@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /panier
+Disallow: /confirmation
+Disallow: /mes-commandes
+Disallow: /mon-compte
+Disallow: /mes-equivalences
+Disallow: /reinitialiser-mot-de-passe
+
+Sitemap: https://oasis-doc.com/sitemap.xml

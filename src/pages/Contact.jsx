@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang, text } from '../context/LangContext'
-import { DEFAULT_CONTACTS, buildWhatsAppLink, fetchWhatsAppContacts, getPrimaryContact } from '../lib/whatsapp'
+import { DEFAULT_CONTACTS, buildWhatsAppLink, fetchWhatsAppContacts, formatPhone } from '../lib/whatsapp'
 
 export default function Contact() {
   const { lang } = useLang()
@@ -19,7 +19,6 @@ export default function Contact() {
     }
   }, [])
 
-  const primaryContact = getPrimaryContact(contacts)
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:py-10">
@@ -40,12 +39,12 @@ export default function Contact() {
             {contacts.map((contact) => (
               <a
                 key={`${contact.label}-${contact.number}`}
-                href={buildWhatsAppLink('N/A', contact.number)}
+                href={buildWhatsAppLink(null, contact.number, lang)}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-accent w-full"
               >
-                {contact.label}: {contact.number}
+                {contact.label} : {formatPhone(contact.number)}
               </a>
             ))}
           </div>
