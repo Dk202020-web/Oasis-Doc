@@ -8,6 +8,9 @@ import ServiceBadges from '../components/ServiceBadges'
 import { formatXaf, lineLabel, unitLabel } from '../lib/pricing'
 import { supabase } from '../supabaseClient'
 
+const CONSULTATION_SLUG = 'equivalence-consultation'
+const CONSULTATION_TIMES = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00']
+
 // Storage keys must stay ASCII-safe; keep the extension so the server
 // can check it against the field's accepted formats.
 function safeFileName(name) {
@@ -48,6 +51,23 @@ export default function Cart() {
   const [deliveryOptions, setDeliveryOptions] = useState([])
   const [deliveryCode, setDeliveryCode] = useState('pickup')
   const [address, setAddress] = useState('')
+  const [consultationRequirements, setConsultationRequirements] = useState({})
+  const [consultationSlots, setConsultationSlots] = useState({})
+  const consultationItems = items.filter((item) => item.service.slug === CONSULTATION_SLUG)
+  const hasDocumentDelivery = items.some((item) => item.service.slug !== CONSULTATION_SLUG && !item.parentCartId)
+
+  useEffect(() => {
+    let active = true
+    const serviceIds = [...new Set(items.filter((item) => item.service.slug === CONSULTATION_SLUG).map((item) => item.service.id))]
+    if (serviceIds.length === 0) { setConsultationRequirements({}); return () => { active = false } }
+    supabase.from('service_requirements').select('id,service_id,key').in('service_id', serviceIds)
+      .in('key', ['consultation_format', 'consultation_date', 'consultation_time'])
+      .then(({ data }) => {
+        if (!active) return
+        setConsultationRequirements(Object.fromEntries((data || []).map((req) => [`${req.service_id}:${req.key}`, req.id])))
+      })
+    return () => { active = false }
+  }, [items])
 
   useEffect(() => {
     let active = true
@@ -65,7 +85,7 @@ export default function Cart() {
   }, [])
 
   const delivery = deliveryOptions.find((option) => option.code === deliveryCode)
-  const deliveryFee = delivery && !delivery.is_quote ? Number(delivery.fee_xaf) || 0 : 0
+  const deliveryFee = hasDocumentDelivery && delivery && !delivery.is_quote ? Number(delivery.fee_xaf) || 0 : 0
   const grandTotal = pricing.total + deliveryFee
   const fileCount = items.reduce((sum, item) => sum + filesOf(item.values).length, 0)
   const lineByCartId = useMemo(() => Object.fromEntries(pricing.lines.map((line) => [line.cartId, line])), [pricing.lines])
@@ -78,6 +98,17 @@ export default function Cart() {
       return
     }
     if (items.length === 0) return
+    for (const item of consultationItems) {
+      const slot = consultationSlots[item.cartId] || {}
+      if (!slot.format || !slot.date || !slot.time) {
+        setError(text(lang, 'Choisissez le format, la date et l’heure souhaités pour votre consultation.', 'Choose your consultation format, preferred date, and time.'))
+        return
+      }
+      if (!consultationRequirements[`${item.service.id}:consultation_format`] || !consultationRequirements[`${item.service.id}:consultation_date`] || !consultationRequirements[`${item.service.id}:consultation_time`]) {
+        setError(text(lang, 'Les options de rendez-vous ne sont pas encore disponibles. Actualisez la page et réessayez.', 'Appointment options are not available yet. Refresh the page and try again.'))
+        return
+      }
+    }
     if (delivery?.requires_address && address.trim().length < 8) {
       setError(text(lang, 'Indiquez une adresse de livraison complète (ville, quartier, repère, téléphone).', 'Enter a complete delivery address (city, area, landmark, phone).'))
       document.getElementById('delivery-address')?.focus()
@@ -109,14 +140,21 @@ export default function Cart() {
           quantity: item.quantity,
           express: item.express,
           ...(item.parentCartId ? { addon_of: payloadIndex[item.parentCartId] } : {}),
-          values: sanitizeValuesForJson(item.values),
+          values: {
+            ...sanitizeValuesForJson(item.values),
+            ...(item.service.slug === CONSULTATION_SLUG ? {
+              [consultationRequirements[`${item.service.id}:consultation_format`]]: consultationSlots[item.cartId]?.format,
+              [consultationRequirements[`${item.service.id}:consultation_date`]]: consultationSlots[item.cartId]?.date,
+              [consultationRequirements[`${item.service.id}:consultation_time`]]: consultationSlots[item.cartId]?.time
+            } : {})
+          },
           files
         })
       }
 
       const { data: order, error: orderErr } = await supabase.rpc('submit_order', {
         p_items: payload,
-        p_delivery: { option: deliveryCode, address: delivery?.requires_address ? address.trim() : null }
+        p_delivery: { option: hasDocumentDelivery ? deliveryCode : 'pickup', address: hasDocumentDelivery && delivery?.requires_address ? address.trim() : null }
       })
       if (orderErr) throw orderErr
 
@@ -230,7 +268,30 @@ export default function Cart() {
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="card space-y-3 hover:!translate-y-0">
+            {consultationItems.map((item) => {
+              const slot = consultationSlots[item.cartId] || {}
+              const setSlot = (key, value) => setConsultationSlots((current) => ({ ...current, [item.cartId]: { ...(current[item.cartId] || {}), [key]: value } }))
+              return <section key={item.cartId} className="card space-y-3 hover:!translate-y-0">
+                <h2 className="font-bold">{text(lang, 'Rendez-vous de consultation', 'Consultation appointment')}</h2>
+                <label className="label" htmlFor={`consult-format-${item.cartId}`}>{text(lang, 'Format', 'Format')}</label>
+                <select id={`consult-format-${item.cartId}`} className="input" value={slot.format || ''} onChange={(event) => setSlot('format', event.target.value)} disabled={submitting}>
+                  <option value="">{text(lang, 'Choisissez un format', 'Choose a format')}</option>
+                  <option value="office">{text(lang, 'À notre bureau', 'At our office')}</option>
+                  <option value="zoom">Zoom</option>
+                  <option value="google_meet">Google Meet</option>
+                </select>
+                <label className="label" htmlFor={`consult-date-${item.cartId}`}>{text(lang, 'Date souhaitée', 'Preferred date')}</label>
+                <input id={`consult-date-${item.cartId}`} type="date" className="input" min={new Date().toISOString().slice(0, 10)} value={slot.date || ''} onChange={(event) => setSlot('date', event.target.value)} disabled={submitting} />
+                <label className="label" htmlFor={`consult-time-${item.cartId}`}>{text(lang, 'Heure souhaitée', 'Preferred time')}</label>
+                <select id={`consult-time-${item.cartId}`} className="input" value={slot.time || ''} onChange={(event) => setSlot('time', event.target.value)} disabled={submitting}>
+                  <option value="">{text(lang, 'Choisissez une heure', 'Choose a time')}</option>
+                  {CONSULTATION_TIMES.map((time) => <option key={time} value={time}>{time}</option>)}
+                </select>
+                <p className="text-xs text-slate-500">{text(lang, 'Le rendez-vous sera confirmé par notre équipe.', 'Our team will confirm the appointment.')}</p>
+              </section>
+            })}
+
+            {hasDocumentDelivery && <div className="card space-y-3 hover:!translate-y-0">
               <h2 className="font-bold">{text(lang, 'Livraison', 'Delivery')}</h2>
               <div className="space-y-2">
                 {deliveryOptions.map((option) => (
@@ -261,14 +322,14 @@ export default function Cart() {
                   />
                 </div>
               )}
-            </div>
+            </div>}
 
             <div className="card space-y-2 bg-oasis-green-light/60 hover:!translate-y-0">
               <div className="flex justify-between text-sm"><span>{text(lang, 'Services', 'Services')}</span><span>{formatXaf(pricing.total)}</span></div>
-              <div className="flex justify-between text-sm">
+              {hasDocumentDelivery && <div className="flex justify-between text-sm">
                 <span>{text(lang, 'Livraison', 'Delivery')}</span>
                 <span>{delivery?.is_quote ? text(lang, 'Sur devis', 'On quote') : formatXaf(deliveryFee)}</span>
-              </div>
+              </div>}
               <div className="flex items-baseline justify-between border-t border-oasis-blue/10 pt-2">
                 <span className="font-semibold">Total</span>
                 <span className="text-xl font-bold text-oasis-blue">{formatXaf(grandTotal)}</span>

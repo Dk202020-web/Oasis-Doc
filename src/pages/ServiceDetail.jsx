@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
 import { useLang, pick, text } from '../context/LangContext'
 import { useCart } from '../context/CartContext'
@@ -50,7 +50,6 @@ export default function ServiceDetail() {
   const { addItem } = useCart()
   const toast = useToast()
   const navigate = useNavigate()
-  const location = useLocation()
 
   const [service, setService] = useState(null)
   const [addons, setAddons] = useState([]) // [{ service, recommended_for }]
@@ -181,15 +180,8 @@ export default function ServiceDetail() {
     return true
   }
 
-  function requireAuth() {
-    if (user) return true
-    navigate('/connexion', { state: { from: location.pathname } })
-    return false
-  }
-
   function addToCart(goToCart) {
     if (!service) return
-    if (!requireAuth()) return
     if (!validate()) return
     addItem(service, formValues, {
       quantity: price.quantity,
@@ -304,7 +296,7 @@ export default function ServiceDetail() {
           <section className="card hover:!translate-y-0">
             {!user && (
               <p className="mb-4 rounded-xl bg-oasis-blue-light/60 px-3 py-2 text-sm text-slate-700">
-                {text(lang, 'Connectez-vous pour envoyer la demande.', 'Sign in to send the request.')}
+                {text(lang, 'Vous pourrez créer un compte au moment de valider votre panier ; vos informations seront conservées.', 'You can create an account when you submit your cart; your information will be kept.')}
               </p>
             )}
 
